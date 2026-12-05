@@ -14,6 +14,8 @@
     "dev:api": "npm --prefix Thesis-Backend run serve"
   },
   "dependencies": {
+    "lenis": "^1.3.30",
+    "lucide-react": "^1.88.0",
     "pdfjs-dist": "^6.4.299",
     "pdfmake": "^0.3.13",
     "react": "^19.0.0",

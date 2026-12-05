@@ -17,6 +17,11 @@ export function isLandingPath(pathname: string) {
   return /^\/(?:login\/?|(?:admin|staff|client)\/login\/?)?$/i.test(pathname)
 }
 
+export function isPublicLandingPath(pathname: string, hostname: string) {
+  const portal = domainPortal(hostname)
+  return pathname === "/" && portal !== "admin" && portal !== "staff"
+}
+
 export function loginPortalForPath(pathname: string): LoginPortal {
   if (/^\/admin(?:\/|$)/i.test(pathname)) return "admin"
   return /^\/(?:login\/?$|(?:staff|opm|spm)(?:\/|$))/i.test(pathname) ? "staff" : "client"
@@ -28,11 +33,11 @@ export function loginPortalForRole(role: Role): LoginPortal {
 
 const currentDomain = () => typeof window === "undefined" ? undefined : domainPortal(window.location.hostname)
 export function loginPath(portal: LoginPortal) {
-  if (currentDomain()) return "/"
+  if (currentDomain()) return currentDomain() === "client" ? "/client/login" : "/"
   return portal === "client" ? "/client/login" : "/login"
 }
 export function shareLoginPath(portal: LoginPortal) {
-  if (currentDomain()) return PORTAL_ORIGINS[portal] + (portal === "admin" ? "/?tab=admin" : "/")
+  if (currentDomain()) return PORTAL_ORIGINS[portal] + (portal === "admin" ? "/?tab=admin" : portal === "client" ? "/client/login" : "/")
   return portal === "admin" ? "/login?tab=admin" : loginPath(portal)
 }
 
@@ -60,7 +65,9 @@ export function canonicalizeLoginEntry() {
     const query = new URLSearchParams(window.location.search)
     if (portal === "admin") query.set("tab", "admin")
     const search = query.size ? `?${query}` : ""
-    changeRoute(loginPath(portal) + search + window.location.hash, true, { ...window.history.state, loginPortal: portal })
+    const target = loginPath(portal) + search + window.location.hash
+    if (path + window.location.search + window.location.hash !== target)
+      changeRoute(target, true, { ...window.history.state, loginPortal: portal })
   }
   return window.location.pathname
 }

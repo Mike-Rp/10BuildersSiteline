@@ -2,6 +2,16 @@
 @import 'tailwindcss';
 
 @theme {
+  --color-lb-navy: #0b214a;
+  --color-lb-navy-soft: #13306a;
+  --color-lb-royal: #174dce;
+  --color-lb-royal-hover: #123fa9;
+  --color-lb-azure: #2563eb;
+  --color-lb-mist: #eff5ff;
+  --color-lb-mist-strong: #e2ecfd;
+  --color-lb-line: #dce5f1;
+  --color-lb-ink: #0b214a;
+  --color-lb-muted: #496581;
   --color-canvas: #F3F5F8;
   --color-surface: #ffffff;
   --color-ink: #1F2937;

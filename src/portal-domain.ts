@@ -39,5 +39,5 @@ export function portalDomainRedirect(location: Pick<Location, "hostname" | "path
     : current === "admin" ? resolveWorkspaceRoute("admin", pathname)
     : (["admin", "opm", "spm"] as const).some(role => resolveWorkspaceRoute(role, pathname))
   // Wrong-portal and unknown paths both return to this hostname's root.
-  if (!valid) return "/"
+  if (!valid) return current === "client" ? "/client/login" : "/"
 }
