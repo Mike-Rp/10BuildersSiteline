@@ -117,7 +117,6 @@ export function SectionHeading({
   const center = align === 'center'
   return (
     <div className={cx('flex flex-col gap-5', center && 'mx-auto items-center text-center', center && 'max-w-3xl')}>
-      {eyebrow && <Eyebrow tone={tone}>{eyebrow}</Eyebrow>}
       <h2
         id={id}
         className={cx(

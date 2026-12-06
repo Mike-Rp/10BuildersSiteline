@@ -1,176 +1,29 @@
-import {
-  Bell,
-  Building2,
-  CalendarDays,
-  Camera,
-  CircleCheck,
-  Clock,
-  FolderOpen,
-  LayoutDashboard,
-  Search,
-  UsersRound,
-} from 'lucide-react'
-import { DemoTag, cx } from './ui'
-import { demoPhases, demoProject } from '../data/content'
-
-const sideNav = [
-  { label: 'Overview', icon: LayoutDashboard, active: true },
-  { label: 'Projects', icon: Building2 },
-  { label: 'Workforce', icon: UsersRound },
-  { label: 'Schedule', icon: CalendarDays },
-  { label: 'Documents', icon: FolderOpen },
-  { label: 'Notifications', icon: Bell },
-]
-
-const team = [
-  { initials: 'AR', name: 'Engr. A. Reyes', role: 'Office Project Manager' },
-  { initials: 'JD', name: 'Engr. J. Dela Rosa', role: 'Site Project Manager' },
-  { initials: 'LS', name: 'Engr. L. Santos', role: 'Site Project Manager' },
-]
-
-function StatusDot({ status }: { status: string }) {
-  if (status === 'complete') return <CircleCheck aria-hidden="true" className="size-4 text-lb-royal" />
-  if (status === 'active') return <span aria-hidden="true" className="size-4 rounded-full border-[5px] border-lb-royal bg-white" />
-  return <span aria-hidden="true" className="size-4 rounded-full border-2 border-lb-line bg-white" />
-}
-
-/* Illustrative 10BuildLine OPM project overview, built from fictional data */
+import { useState } from 'react'
+import { Bell, Building2, CalendarDays, FolderOpen, LayoutDashboard, RotateCcw, UsersRound, X } from 'lucide-react'
+import { demoProjects, demoPersonnel, phaseNames, sampleDocuments } from '../data/demo'
+const pages = [{ name: 'Overview', icon: LayoutDashboard },{ name: 'Projects', icon: Building2 },{ name: 'Workforce', icon: UsersRound },{ name: 'Schedule', icon: CalendarDays },{ name: 'Documents', icon: FolderOpen },{ name: 'Notifications', icon: Bell }]
 export default function ProductPreview() {
-  return (
-    <figure className="overflow-hidden rounded-[20px] border border-lb-line bg-white shadow-[0_24px_48px_-24px_rgba(11,33,74,0.22)]">
-      <figcaption className="sr-only">
-        Illustrative preview of the 10BuildLine project overview using fictional demonstration data.
-      </figcaption>
-
-      {/* Window bar */}
-      <div className="flex items-center gap-3 border-b border-lb-line bg-lb-mist px-4 py-3">
-        <div className="flex gap-1.5" aria-hidden="true">
-          <span className="size-2.5 rounded-full bg-lb-line" />
-          <span className="size-2.5 rounded-full bg-lb-line" />
-          <span className="size-2.5 rounded-full bg-lb-line" />
-        </div>
-        <div className="mx-auto hidden h-7 w-full max-w-sm items-center justify-center rounded-md border border-lb-line bg-white text-xs text-lb-muted sm:flex">
-          app.10buildline / projects / overview
-        </div>
-        <DemoTag className="ml-auto sm:ml-0" />
-      </div>
-
-      <div className="grid md:grid-cols-[200px_1fr]">
-        {/* Sidebar */}
-        <aside className="hidden border-r border-lb-line bg-white p-4 md:block" aria-hidden="true">
-          <p className="px-2 pb-3 text-[11px] font-semibold tracking-wider text-lb-muted uppercase">OPM Workspace</p>
-          <ul className="flex flex-col gap-1">
-            {sideNav.map(({ label, icon: Icon, active }) => (
-              <li
-                key={label}
-                className={cx(
-                  'flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] font-medium',
-                  active ? 'bg-lb-mist text-lb-royal' : 'text-lb-muted',
-                )}
-              >
-                <Icon className="size-4" strokeWidth={1.9} />
-                {label}
-              </li>
-            ))}
-          </ul>
-        </aside>
-
-        <div className="min-w-0 bg-[#FAFCFF] p-4 sm:p-6">
-          {/* Project header */}
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-            <div className="min-w-0">
-              <p className="text-xs font-semibold text-lb-muted">{demoProject.code} · {demoProject.type}</p>
-              <p className="mt-1 text-lg font-bold tracking-tight text-lb-ink sm:text-xl">{demoProject.name}</p>
-            </div>
-            <div className="hidden h-9 items-center gap-2 rounded-lg border border-lb-line bg-white px-3 text-xs text-lb-muted sm:flex" aria-hidden="true">
-              <Search className="size-3.5" /> Search project records
-            </div>
-          </div>
-
-          <div className="mt-5 grid gap-4 lg:grid-cols-[1.55fr_1fr]">
-            {/* Phase timeline */}
-            <div className="rounded-xl border border-lb-line bg-white p-4 sm:p-5">
-              <div className="flex items-center justify-between gap-3">
-                <p className="text-sm font-bold text-lb-ink">Construction phases</p>
-                <p className="text-xs font-semibold text-lb-royal">{demoProject.progress}% overall</p>
-              </div>
-              <div className="mt-3 h-2 overflow-hidden rounded-full bg-lb-mist" aria-hidden="true">
-                <div className="h-full rounded-full bg-lb-royal" style={{ width: `${demoProject.progress}%` }} />
-              </div>
-              <ol className="mt-4 flex flex-col">
-                {demoPhases.map((phase, i) => (
-                  <li key={phase.name} className="relative flex items-center gap-3 py-2.5">
-                    {i < demoPhases.length - 1 && (
-                      <span aria-hidden="true" className="absolute top-[30px] left-[7.5px] h-[calc(100%-12px)] w-px bg-lb-line" />
-                    )}
-                    <span className="relative z-10 flex size-4 items-center justify-center bg-white">
-                      <StatusDot status={phase.status} />
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className={cx('block truncate text-[13px] font-semibold', phase.status === 'upcoming' ? 'text-lb-muted' : 'text-lb-ink')}>
-                        {phase.name}
-                      </span>
-                      <span className="block text-[11px] text-lb-muted">{phase.window}</span>
-                    </span>
-                    <span className="hidden w-24 sm:block" aria-hidden="true">
-                      <span className="block h-1.5 overflow-hidden rounded-full bg-lb-mist">
-                        <span className="block h-full rounded-full bg-lb-azure" style={{ width: `${phase.progress}%` }} />
-                      </span>
-                    </span>
-                    <span className="w-10 text-right text-xs font-semibold text-lb-ink tabular-nums">{phase.progress}%</span>
-                  </li>
-                ))}
-              </ol>
-            </div>
-
-            <div className="flex flex-col gap-4">
-              {/* Assigned team */}
-              <div className="rounded-xl border border-lb-line bg-white p-4 sm:p-5">
-                <div className="flex items-center justify-between">
-                  <p className="text-sm font-bold text-lb-ink">Assigned workforce</p>
-                  <span className="text-[11px] font-semibold text-lb-royal">Confirmed</span>
-                </div>
-                <ul className="mt-3 flex flex-col gap-3">
-                  {team.map((m) => (
-                    <li key={m.name} className="flex items-center gap-3">
-                      <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-lb-mist text-[11px] font-bold text-lb-royal">
-                        {m.initials}
-                      </span>
-                      <span className="min-w-0">
-                        <span className="block truncate text-[13px] font-semibold text-lb-ink">{m.name}</span>
-                        <span className="block truncate text-[11px] text-lb-muted">{m.role}</span>
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              {/* Review queue */}
-              <div className="rounded-xl border border-lb-line bg-white p-4 sm:p-5">
-                <p className="text-sm font-bold text-lb-ink">Field updates for review</p>
-                <ul className="mt-3 flex flex-col gap-2.5">
-                  <li className="flex items-start gap-2.5">
-                    <Camera aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-lb-royal" />
-                    <span className="min-w-0 text-[12px] leading-snug text-lb-ink">
-                      Level 3 slab pour · 6 photos
-                      <span className="mt-0.5 flex items-center gap-1 text-[11px] text-lb-muted">
-                        <Clock aria-hidden="true" className="size-3" /> Awaiting OPM approval
-                      </span>
-                    </span>
-                  </li>
-                  <li className="flex items-start gap-2.5">
-                    <CircleCheck aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-lb-royal" />
-                    <span className="min-w-0 text-[12px] leading-snug text-lb-ink">
-                      Column rebar inspection
-                      <span className="mt-0.5 block text-[11px] text-lb-muted">Approved · shared with client</span>
-                    </span>
-                  </li>
-                </ul>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </figure>
-  )
+  const [page, setPage] = useState('Overview')
+  const [projectId, setProjectId] = useState('harbor')
+  const [search, setSearch] = useState('')
+  const [filter, setFilter] = useState('All roles')
+  const [assigned, setAssigned] = useState<string[]>([])
+  const [documentIndex, setDocumentIndex] = useState<number | null>(null)
+  const [read, setRead] = useState<number[]>([])
+  const [notice, setNotice] = useState('')
+  const project = demoProjects.find(p => p.id === projectId)!
+  const reset = () => { setPage('Overview'); setProjectId('harbor'); setSearch(''); setFilter('All roles'); setAssigned([]); setDocumentIndex(null); setRead([]); setNotice('Demo reset to its initial state.') }
+  const phases = <div className="demo-phases">{phaseNames.map((name,i) => <div key={name}><div><span>{name}</span><strong>{project.phases[i]}%</strong></div><progress value={project.phases[i]} max={100} aria-label={`${name} completion`} /></div>)}</div>
+  return <div className="interactive-demo" aria-label="Interactive fictional system demonstration">
+    <div className="demo-topline"><span className="demo-mode">Demo Mode</span><p>All projects, personnel, documents, and progress are fictional. Changes stay in this demo.</p><button onClick={reset}><RotateCcw size={16} aria-hidden="true" /> Reset demo</button></div>
+    <div className="demo-layout"><nav aria-label="Demo navigation">{pages.map(({name,icon:Icon}) => <button key={name} aria-current={page === name ? 'page' : undefined} onClick={() => { setPage(name); setDocumentIndex(null); setNotice('') }}><Icon size={18} aria-hidden="true" />{name}</button>)}</nav>
+    <div className="demo-workspace"><div className="demo-workspace-heading"><div><p>PROJECT WORKSPACE / {page}</p><h3>{project.name}</h3></div><label>Selected project<select value={projectId} onChange={event => { setProjectId(event.target.value); setNotice('') }}>{demoProjects.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label></div>
+    {page === 'Overview' && <div className="demo-overview"><div><div className="demo-summary"><span>Approved project progress</span><strong>{project.progress}%</strong></div>{phases}</div><aside><h4>Current phase</h4><p>{project.phase}</p><p>{project.dates}</p><hr /><h4>Coordination</h4><p>Site evidence is reviewed by the Office Project Manager before approved updates become visible to clients.</p><button onClick={() => setPage('Workforce')}>Explore workforce allocation</button></aside></div>}
+    {page === 'Projects' && <div className="demo-projects">{demoProjects.map(p => <button key={p.id} onClick={() => { setProjectId(p.id); setPage('Overview') }}><span>{p.type}</span><h4>{p.name}</h4><p>{p.location}</p><progress value={p.progress} max={100} aria-label={`${p.name} progress`} /><strong>{p.progress}% complete · View project</strong></button>)}</div>}
+    {page === 'Workforce' && <><div className="demo-filters"><label>Search personnel<input value={search} onChange={event => setSearch(event.target.value)} placeholder="Name or specialization" /></label><label>Filter by role<select value={filter} onChange={event => setFilter(event.target.value)}>{['All roles','Office Project Manager','Site Project Manager','Subcontractor'].map(role => <option key={role}>{role}</option>)}</select></label></div><p className="demo-explanation">Preview a recommendation for {project.name}. Actual assignments require the responsible manager’s approval.</p><div className="demo-personnel">{demoPersonnel.filter(person => (filter === 'All roles' || person.role === filter) && `${person.name} ${person.skill}`.toLowerCase().includes(search.toLowerCase())).map(person => <article key={person.id}><div><h4>{person.name}</h4><p>{person.role} · {person.skill}</p><small>{person.available ? 'Available for recommendation' : 'Assigned elsewhere'}</small></div><button disabled={!person.available} onClick={() => { setAssigned(current => current.includes(person.id) ? current.filter(id => id !== person.id) : [...current,person.id]); setNotice('Assignment preview updated in this demo only. No real assignment was made.') }}>{assigned.includes(person.id) ? 'Remove preview' : 'Preview assignment'}</button></article>)}{!demoPersonnel.some(person => (filter === 'All roles' || person.role === filter) && `${person.name} ${person.skill}`.toLowerCase().includes(search.toLowerCase())) && <p>No matching personnel. Try a different name or role.</p>}</div></>}
+    {page === 'Schedule' && <><p className="demo-explanation">Illustrative phase sequence for {project.name}. Select a phase to inspect its progress.</p><div className="demo-schedule">{phaseNames.map((name,i) => <details key={name}><summary>{String(i+1).padStart(2,'0')} / {name}<span>{project.phases[i]}%</span></summary><p>{project.phases[i] === 100 ? 'Completed and approved.' : project.phases[i] > 0 ? 'In progress. Site updates are submitted for review.' : 'Upcoming. Personnel and activity dates are confirmed before work begins.'}</p><progress max={100} value={project.phases[i]} aria-label={`${name} progress`} /></details>)}</div></>}
+    {page === 'Documents' && <><p className="demo-explanation">Sample records for {project.name}. Open a document to read its fictional contents.</p>{sampleDocuments.map((doc,index) => <div className="demo-document-row" key={doc.title}><FolderOpen size={20} aria-hidden="true" /><div><h4>{doc.title}</h4><p>{doc.category}</p></div><button onClick={() => setDocumentIndex(index)}>Preview document</button></div>)}{documentIndex !== null && <section className="demo-document-preview" aria-label="Sample document preview"><button onClick={() => setDocumentIndex(null)} aria-label="Close document preview"><X size={18} /></button><p>FICTIONAL SAMPLE / {project.name}</p><h4>{sampleDocuments[documentIndex].title}</h4><p>{sampleDocuments[documentIndex].body}</p></section>}</>}
+    {page === 'Notifications' && <>{['Progress evidence is ready for Office Project Manager review.','The upcoming workforce lineup needs confirmation.','An approved weekly report is available to the client.'].map((message,index) => <article className="demo-notification" key={message}><Bell size={18} aria-hidden="true" /><div><h4>{message}</h4><p>{project.name} · {read.includes(index) ? 'Read' : 'Unread'}</p></div><button onClick={() => setRead(current => current.includes(index) ? current.filter(id => id !== index) : [...current,index])}>{read.includes(index) ? 'Mark unread' : 'Mark as read'}</button></article>)}</>}
+    <p className="demo-status" role="status">{notice}</p></div></div>
+  </div>
 }

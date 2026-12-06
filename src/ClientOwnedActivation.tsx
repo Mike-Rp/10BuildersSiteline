@@ -71,7 +71,7 @@ export default function ClientOwnedActivation({ embedded = false, onLinked, onLe
     <h1 ref={heading} tabIndex={-1}>{done ? existing ? "Project linked" : "Account activated" : existing ? "Link another project" : "Activate your account"}</h1>
     {done ? <>
       <p role="status">{existing ? "The authorized project is linked to your account." : "Sign in with your email and 10BuildLine password."}</p>
-      {existing && onLinked ? <Button variant="primary" onClick={onLinked}>View my projects</Button> : <a href={loginPath("client")}>Sign in</a>}
+      {existing && onLinked ? <Button variant="primary" onClick={onLinked}>View my projects</Button> : <a href={loginPath("client")}>Continue to Sign In</a>}
     </> : <>
       <p>{challenge ? "Verify the authorized project contact and your login email before access is granted." : existing ? "Redeem the code provided by 10 Builders using your current account." : "Use your own email and create a password for 10BuildLine."}</p>
       {!serviceAvailable && <p className="owned-activation-availability" role="status">{availabilityMessage || "Account registration is currently unavailable."}</p>}
@@ -104,7 +104,7 @@ export default function ClientOwnedActivation({ embedded = false, onLinked, onLe
         <Button type="submit" variant="primary" disabled={busy || !serviceAvailable}>{busy ? "Please wait…" : challenge ? existing ? "Verify and link project" : "Verify and activate account" : existing ? "Verify project invitation" : "Activate account"}</Button>
         {challenge && <Button disabled={busy} onClick={() => { setChallenge(undefined); setCodes({ recipient_code: "", email_code: "" }); setError(""); setFieldErrors({}); setSubmitted(false); setTouched({}) }}>Start again</Button>}
       </form>
-      {!existing && <p>Already have an account? <a href={loginPath("client")}>Sign in</a></p>}
+      {!existing && <p>Already have an account? <a href={loginPath("client")}>Back to Sign In</a></p>}
       {onLegacy && <p><button type="button" className="owned-activation-legacy" onClick={onLegacy}>Use an earlier account activation code</button></p>}
     </>}
   </div>

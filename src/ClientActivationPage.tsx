@@ -126,7 +126,7 @@ function LegacyClientActivation() {
           {serverError && <div className="login-error" role="alert"><Icon name="alert" size={18} />{serverError}</div>}
           <Button type="submit" variant="primary full-width login-submit" disabled={busy}>{busy ? "Activating…" : "Activate Account"}</Button>
         </form>}
-        <p className="client-login-note"><a href={loginPath("client")}>{outcome ? "Continue to client sign-in" : "Back to client sign-in"}</a></p>
+        <p className="client-login-note"><a href={loginPath("client")}>{outcome ? "Continue to Sign In" : "Back to Sign In"}</a></p>
       </div>
     </section>
   </main>

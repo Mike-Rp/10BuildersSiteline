@@ -2879,7 +2879,7 @@ function AppInner() {
     return isClientActivationPath(routePath) && roleAllowedOnHost("client", window.location.hostname)
       ? <ClientActivationPage />
       : isPublicLandingPath(routePath, window.location.hostname)
-      ? <LandingPage />
+      ? <LandingPage onSignIn={signIn} workspaceRole={loadingWorkspaceRole} sessionMessage={sessionMessage} />
       : <LoginPage key={loginPortal} portal={loginPortal} onSignIn={signIn} workspaceRole={loadingWorkspaceRole} sessionMessage={sessionMessage} />
   if(mustResetPassword)return <PasswordReset onComplete={()=>{resumePath.current=window.location.pathname;setPasswordChangeRequired(false);setMustResetPassword(false);setSignedOut(true);setRestoreAttempt(attempt=>attempt+1)}} onCancel={endSession} />
   if (actor.role === "client") {

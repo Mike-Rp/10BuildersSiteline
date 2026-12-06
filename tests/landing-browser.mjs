@@ -46,8 +46,9 @@ test("public landing navigation, previews, client access, and responsive layout"
     await mobile.wait("Math.abs(document.getElementById('about').getBoundingClientRect().top - 80) < 12")
     await mobile.click('button[aria-haspopup="dialog"]')
     await mobile.click('dialog a[href="/client/login"]')
-    await mobile.wait("Boolean(document.querySelector('form.login-form'))")
-    assert.equal(await mobile.evaluate("location.pathname"), "/client/login")
+    await mobile.wait("Boolean(document.querySelector('dialog.client-auth-dialog[open] form.login-form'))")
+    assert.equal(await mobile.evaluate("location.pathname"), "/")
+    assert.equal(await mobile.evaluate("document.querySelector('.public-landing #hero-title') !== null"), true)
     assert.equal(await mobile.evaluate("document.querySelector('form.login-form') !== null"), true)
 
     const reduced = await chrome.page()
