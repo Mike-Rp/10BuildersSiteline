@@ -1,9 +1,9 @@
-import { LayoutDashboard, Building2, FolderOpen, History, Images, Settings, LogOut } from "lucide-react"
+import { LayoutDashboard, Building2, FolderOpen, History, Images, Settings, ChevronDown } from "lucide-react"
 import "./client-dashboard.css"
 import WorkspaceGuide from "./WorkspaceGuide"
 import ClientOwnedActivation from "./ClientOwnedActivation"
 import { api } from "./api/client"
-import TopbarDate from "./TopbarDate"
+import ClientHeaderControls from "./ClientHeaderControls"
 import { useActionMessage } from "./ActionFeedback"
 import useSwipeNavigation from "./useSwipeNavigation"
 import { LoadingRoleProvider } from "./LoadingSkeleton"
@@ -16,7 +16,6 @@ import { ProjectScheduleDetails, useScheduleToday } from "./ScheduleStatus"
 import ClientOverview from "./ClientOverview"
 import PageTitlePanel from "./PageTitlePanel"
 import NotificationDetail from "./NotificationDetail"
-import NotificationMessages from "./NotificationMessages"
 import { notificationAction } from "./notification-action"
 import type { Event as WorkspaceEvent } from "./model"
 import { NotificationSaveStatus, type NotificationSaveState } from "./useNotificationSettings"
@@ -127,7 +126,6 @@ export default function ClientPortal({
   useEffect(() => { if (routeProjectId) setProjectId(routeProjectId) }, [routeProjectId])
   const navigation = useSidebarNavigation(!paused)
   const signOut = useSignOutConfirmation(onPause)
-  const [bell, setBell] = useState(false)
   const [selectedNotification, setSelectedNotification] = useState<WorkspaceEvent>()
   const [viewer, setViewer] = useState<Viewer>()
   const [reportProjectId,setReportProjectId]=useState("")
@@ -137,7 +135,6 @@ export default function ClientPortal({
   useEffect(() => {
     const changed = () => {
       setViewer(undefined)
-      setBell(false)
       setSelectedNotification(undefined)
       setSiteDetails(false)
       setReportProjectId("")
@@ -173,9 +170,6 @@ export default function ClientPortal({
     .filter((item) => !mutedTypes.includes(item.type))
     .slice()
     .sort((a, b) => b.date.localeCompare(a.date))
-  const unread = notices.filter(
-    (item) => !readNoticeIds.includes(item.id),
-  ).length
   const viewerProject = projects.find((p) => p.id === viewer?.projectId)
   const permittedViewer =
     viewer &&
@@ -193,20 +187,11 @@ export default function ClientPortal({
     }
   }
   useActionMessage(message, () => setMessage(""))
-  useEffect(() => {
-    const outside = (event: PointerEvent) => {
-      if (!(event.target as HTMLElement).closest(".notification-container"))
-        setBell(false)
-    }
-    window.addEventListener("pointerdown", outside)
-    return () => window.removeEventListener("pointerdown", outside)
-  }, [])
   function navigate(next: string) {
     setSiteDetails(false)
     const target = normalizeWorkspacePage(next)
     setPage(NAV.some(([label]) => label === target) ? target : "Project Overview", routeProjectId)
     navigation.closeMobile()
-    setBell(false)
     setError("")
   }
   const swipe = useSwipeNavigation({identity:actor.id,page,dashboard:"Project Overview",allowedPages:NAV.map(([label])=>label),enabled:!paused,blocked:navigation.compact && navigation.expanded,navigate})
@@ -685,15 +670,7 @@ export default function ClientPortal({
         </nav>
         <div className="sidebar-bottom">
           <WorkspaceGuide key={actor.id} actor={{ ...actor, role: "client" }} enabled={!paused} onNavigate={next => { navigation.closeMobile(); navigate(next) }} />
-          <div className="sidebar-person">
-            <span className="avatar">{initials(actor.name)}</span>
-            <span>
-              <strong>{actor.name}</strong>
-              <small>{actor.email}</small>
-            </span>
 
-          </div>
-          <button className="client-logout" aria-label="Sign out" onClick={() => { navigation.closeMobile(); signOut.request() }}><LogOut size={19} aria-hidden="true" />Log out</button>
         </div>
       </aside>
       {navigation.compact && navigation.expanded && (
@@ -706,7 +683,7 @@ export default function ClientPortal({
         />
       )}
       <div className="main-shell" ref={swipe.ref}>
-        <header className="topbar">
+        <header className="topbar"><div className="client-topbar-inner">
           <div className="breadcrumb">
             <Button
               ref={navigation.toggleRef}
@@ -723,69 +700,19 @@ export default function ClientPortal({
             <Icon name="chevron" size={14} />
             <strong>{page}</strong>
           </div>
-          <div className="topbar-actions">
-            <TopbarDate />
-            <div className="notification-container">
-              <Button
-                icon="bell"
-                variant="icon-button"
-                aria-label={`Client notifications, ${unread} unread`}
-                aria-expanded={bell}
-                aria-controls="client-notifications"
-                onClick={() => setBell(open => !open)}
-              />
-              {unread > 0 && <span className="notification-count" aria-hidden="true">{unread > 99 ? "99+" : unread}</span>}
-              {bell && (
-                <div id="client-notifications" className="notification-popover">
-                  <div className="popover-heading">
-                    <h3>Project updates</h3>
-                    <Button
-                      variant="text-button"
-                      onClick={() => onRead(notices.map((item) => item.id))}
-                    >
-                      Mark all read
-                    </Button>
-                  </div>
-                  <NotificationMessages key={actor.id} items={notices} renderItems={items => <>{items.map((item) => (
-                    <button
-                      className="activity-item"
-                      key={item.id}
-                      onClick={() => {
-                        onRead([item.id])
-                        setBell(false)
-                        setSelectedNotification({ id: item.id, projectId: item.projectId, title: item.projectName,
-                          detail: item.text, date: item.date, type: item.type, read: true, target: "Progress History" })
-                      }}
-                    >
-                      <span className="activity-icon approval">
-                        <Icon name="check" size={17} />
-                      </span>
-                      <span className="activity-copy">
-                        <strong>{item.projectName}</strong>
-                        <small>
-                          {item.phase} · {item.progress}% recorded progress
-                        </small>
-                        <span className="activity-time">
-                          {dateLabel(item.date)}
-                        </span>
-                      </span>
-                      {!readNoticeIds.includes(item.id) && (
-                        <i className="unread-dot" />
-                      )}
-                    </button>
-                  ))}</>} empty={<Empty title="No shared updates yet" />} />
-                </div>
-              )}
-            </div>
-            <span className="avatar">{initials(actor.name)}</span>
-          </div>
-        </header>
+          <ClientHeaderControls actor={actor} notices={notices} readIds={readNoticeIds} onRead={onRead}
+            dismissKey={page + ":" + project?.id}
+            onPreferences={() => navigate("Preferences")}
+            onLogout={() => { navigation.closeMobile(); signOut.request() }}
+            onOpen={item => setSelectedNotification({ id: item.id, projectId: item.projectId, title: item.projectName,
+              detail: item.text, date: item.date, type: item.type, read: true, target: "Progress History" })} />
+        </div></header>
         <main className="main-content">
           {notificationSave && <NotificationSaveStatus {...notificationSave} />}
           {project && (
             <div className="client-project-toolbar">
-              <Field label="Your project">
-                <select
+              <Field label="Selected Project">
+                <div className="client-project-select"><Building2 size={20} aria-hidden="true" /><select
                   value={project.id}
                   onChange={(event) => {
                     setProjectId(event.target.value)
@@ -801,7 +728,7 @@ export default function ClientPortal({
                       {p.name}
                     </option>
                   ))}
-                </select>
+                </select><ChevronDown size={18} aria-hidden="true" /></div>
               </Field>
               <Button icon="doc" onClick={report}>
                 Monthly report

@@ -53,7 +53,7 @@ test("Client sidebar toggle works on desktop, laptop and mobile with keyboard, r
       for (const open of [true, false, true, false]) {
         await click(bell)
         assert.equal(bell.getAttribute('aria-expanded'), String(open))
-        assert.equal(!!document.getElementById('client-notifications'), open)
+        assert.equal(document.getElementById('client-notifications')?.getAttribute('data-open') === 'true', open)
       }
       assert.equal(toggle().getAttribute("aria-label"), "Collapse Client navigation")
       assert.equal(toggle().hidden,true,"Open sidebar shows only its internal close control")
@@ -82,7 +82,7 @@ test("Client sidebar toggle works on desktop, laptop and mobile with keyboard, r
       for (const open of [true, false, true, false]) {
         await click(bell)
         assert.equal(bell.getAttribute('aria-expanded'), String(open))
-        assert.equal(!!document.getElementById('client-notifications'), open)
+        assert.equal(document.getElementById('client-notifications')?.getAttribute('data-open') === 'true', open)
       }
       assert.equal(toggle().getAttribute("aria-label"), "Open Client navigation")
       await click(toggle())

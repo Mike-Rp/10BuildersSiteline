@@ -65,8 +65,8 @@ test("all roles confirm manual sign-out on desktop and mobile; cancellation neve
         const token = `test.${Buffer.from(JSON.stringify({ sub: user.id, details: { id: user.id, role } })).toString("base64url")}.test`
         client.setToken(token)
         await act(async () => { root.render(React.createElement(App, { key: `${role}-${mobile}` })); await new Promise(resolve => setTimeout(resolve, 25)) })
-        for (let n = 0; n < 100 && !document.querySelector('.sidebar [aria-label="Sign out"]'); n++) await act(() => new Promise(resolve => setTimeout(resolve, 10)))
-        assert.ok(!!document.querySelector('.sidebar [aria-label="Sign out"]'), `Missing exit for ${role}, mobile=${mobile}`)
+        for (let n = 0; n < 100 && !document.querySelector(role === 'client' ? '[aria-label="Client account"]' : '.sidebar [aria-label="Sign out"]'); n++) await act(() => new Promise(resolve => setTimeout(resolve, 10)))
+        assert.ok(!!document.querySelector(role === 'client' ? '[aria-label="Client account"]' : '.sidebar [aria-label="Sign out"]'), `Missing exit for ${role}, mobile=${mobile}`)
         assert.equal(w.location.pathname.startsWith('/admin'), role === 'admin', 'restored sessions use the portal for the verified account role')
         assert.equal(w.location.pathname, home)
         const beforeSwipeLogout=logoutCalls()
@@ -102,14 +102,20 @@ test("all roles confirm manual sign-out on desktop and mobile; cancellation neve
         assert.equal(client.getToken(), token, "Back is navigation, not sign out")
         assert.equal(confirmation(),null,'Back uses safe routing rather than a cancellable-history modal')
         await traverse("forward")
-        assert.ok(document.querySelector('.sidebar [aria-label="Sign out"]'), "Forward restores the authorized workspace")
+        assert.ok(document.querySelector(role === 'client' ? '[aria-label="Client account"]' : '.sidebar [aria-label="Sign out"]'), "Forward restores the authorized workspace")
         assert.equal(w.location.pathname, home)
         const baseline = logoutCalls()
         async function requestSignOut() {
           const toggle = document.querySelector(".sidebar-toggle, .mobile-menu")
           const sidebarOpen = toggle?.getAttribute("aria-expanded") === "true" || document.querySelector(".sidebar.mobile-open")
-          if (mobile && !sidebarOpen) await click(toggle)
-          await click(document.querySelector('.sidebar [aria-label="Sign out"]'))
+          if (role === "client") {
+            if (mobile && sidebarOpen) await click(document.querySelector('.client-nav-close'))
+            await click(document.querySelector('[aria-label="Client account"]'))
+            await click(document.querySelector('#client-account-menu [aria-label="Sign out"]'))
+          } else {
+            if (mobile && !sidebarOpen) await click(toggle)
+            await click(document.querySelector(role === 'client' ? '[aria-label="Client account"]' : '.sidebar [aria-label="Sign out"]'))
+          }
           assert.ok(!!confirmation(), `Missing confirmation for ${role}, mobile=${mobile}`)
           assert.ok(!confirmation().closest(".sidebar"), "dialog must remain visible when the sidebar closes")
           assert.match(confirmation().textContent, /You will need to sign in again to access your account\./)
