@@ -108,3 +108,36 @@
 #root .public-landing .client-auth-brand { margin-bottom: 24px; padding-right: 32px; }
 #root .public-landing .client-auth-brand img { width: 20px; height: 32px; }
 #root .public-landing .client-auth-brand .approved-brand > span { font-size: 17px; }
+#root .public-landing .client-auth-dialog { border-radius:16px; }
+.public-landing .auth-transition-shell { overflow:hidden; }
+.public-landing .auth-transition-content { animation:auth-form-in 280ms cubic-bezier(.22,1,.36,1); }
+.public-landing .client-activation-panel { padding:28px 32px; }
+.public-landing .activation-modal-actions { display:flex; justify-content:space-between; align-items:center; margin:-8px -8px 20px; gap:12px; }
+.public-landing .activation-modal-actions button { display:inline-flex; gap:8px; align-items:center; justify-content:center; min-height:44px; min-width:44px; padding:8px; background:white; border:0; color:#174dce; font:inherit; font-size:14px; cursor:pointer; }
+.public-landing .activation-modal-actions button:disabled { opacity:.5; cursor:not-allowed; }
+.public-landing .client-activation-panel .owned-activation-content h1 { margin:20px 0 10px; font-size:28px; line-height:1.2; font-weight:600; letter-spacing:-.025em; color:#0b214a; }
+.public-landing .client-activation-panel .owned-activation-content > p { font-size:15px; line-height:1.6; }
+.public-landing .client-activation-panel form { display:grid; gap:14px; margin-top:22px; }
+.public-landing .client-activation-panel label { font-size:15px; font-weight:600; }
+.public-landing .activation-field-icon { position:absolute; top:50%; left:14px; transform:translateY(-50%); color:#537093; pointer-events:none; }
+.public-landing .client-activation-panel input { width:100%; min-height:50px; background:#fff; border:1px solid #b8c9dd; border-radius:8px; padding:12px 46px; color:#0b214a; font-size:16px; }
+.public-landing .client-activation-panel input:disabled { background:#f2f5fa; color:#687f9b; }
+.public-landing .client-activation-panel .owned-password-toggle { width:44px; height:44px; color:#174dce; }
+.public-landing .client-activation-panel form > .button.primary { min-height:50px; background:#174dce; border-color:#174dce; color:white; border-radius:8px; font-size:16px; }
+.public-landing .client-activation-panel form > .button:disabled { opacity:.55; }
+.public-landing .client-activation-panel .activation-availability-inline { display:flex; align-items:center; gap:8px; padding:0; border:0; background:none; font-size:13px; color:#526788; }
+.public-landing .activation-loader { flex:none; animation:activation-spin 1s linear infinite; }
+.public-landing .client-activation-panel .owned-activation-legacy { min-height:44px; color:#174dce; }
+.public-landing .activation-assistance { border-top:1px solid #dce5f1; padding-top:18px; margin-top:18px; font-size:14px; color:#526788; line-height:1.6; text-align:center; }
+.public-landing .embedded-legacy-activation .login-brand { display:none; }
+.public-landing .embedded-legacy-activation :is(.login-card,.login-panel) { display:block; width:100%; min-height:0; padding:0; border:0; box-shadow:none; }
+.public-landing .embedded-legacy-activation .login-heading { margin:20px 0; }
+.public-landing .embedded-legacy-activation input { padding-left:14px; }
+@keyframes auth-form-in { from { opacity:0; } to { opacity:1; } }
+@keyframes activation-spin { to { transform:rotate(360deg); } }
+@media(max-width:480px) { .public-landing .client-activation-panel { padding:24px; } }
+@media(prefers-reduced-motion:reduce) { .public-landing .auth-transition-content,.public-landing .activation-loader { animation:none; } }
+#root .public-landing .client-activation-panel .owned-activation-input input { padding:12px 46px; min-height:50px; font-size:16px; background:#fff; border:1px solid #b8c9dd; border-radius:8px; }
+#root .public-landing .client-activation-panel .owned-activation-input input:disabled { background:#f2f5fa; color:#687f9b; }
+#root .public-landing .client-activation-panel form > .button.primary { min-height:50px; background:#174dce; border-color:#174dce; color:#fff; }
+#root .public-landing .embedded-legacy-activation .owned-activation-input input { padding-left:14px; }

@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState, type MouseEvent } from "react"
 import Lenis from "lenis"
 import LoginPage from "../LoginPage"
+import ClientActivationPage from '../ClientActivationPage'
+import AuthTransition from './AuthTransition'
 import type { Role } from "../model"
 import { finishDialogMotion } from './dialog-motion'
 import Header from "./components/Header"
@@ -34,6 +36,7 @@ export default function LandingPage({ onSignIn, workspaceRole, sessionMessage }:
   const openerRef = useRef<HTMLElement | null>(null)
   const [accessOpen, setAccessOpen] = useState(false)
   const [accessBusy, setAccessBusy] = useState(false)
+  const [authView, setAuthView] = useState<'signin' | 'activation'>('signin')
 
   useEffect(() => {
     if (typeof ResizeObserver === 'undefined' || typeof requestAnimationFrame === 'undefined') return
@@ -101,9 +104,20 @@ export default function LandingPage({ onSignIn, workspaceRole, sessionMessage }:
   const handleSectionClick = (event: MouseEvent<HTMLDivElement>) => {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
     const clickedLink = (event.target as Element).closest<HTMLAnchorElement>('a[href]')
+    if (accessOpen && clickedLink?.pathname === '/client/activate') {
+      event.preventDefault()
+      if (!accessBusy) setAuthView('activation')
+      return
+    }
+    if (accessOpen && clickedLink?.pathname === '/client/login') {
+      event.preventDefault()
+      if (!accessBusy) setAuthView('signin')
+      return
+    }
     if (clickedLink && clickedLink.origin === window.location.origin && clickedLink.pathname === '/client/login') {
       event.preventDefault()
       openerRef.current = clickedLink
+      setAuthView('signin')
       setAccessOpen(true)
       return
     }
@@ -151,8 +165,7 @@ export default function LandingPage({ onSignIn, workspaceRole, sessionMessage }:
       {accessOpen && <dialog
         ref={dialogRef}
         className="client-auth-dialog"
-        aria-labelledby="client-auth-heading"
-        aria-describedby="client-auth-description"
+        aria-label={authView === 'activation' ? 'Client account activation' : 'Client sign-in'}
         data-lenis-prevent
         onMouseDown={event => {
           if (event.target !== event.currentTarget) return
@@ -160,7 +173,9 @@ export default function LandingPage({ onSignIn, workspaceRole, sessionMessage }:
           if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) closeAccess()
         }}
       >
-        <LoginPage floating onRequestClose={closeAccess} onBusyChange={setAccessBusy} onSignIn={onSignIn} workspaceRole={workspaceRole} sessionMessage={sessionMessage} />
+        <AuthTransition view={authView}>
+          {authView === 'activation' ? <ClientActivationPage embedded onBack={() => { if (!accessBusy) setAuthView('signin') }} onClose={closeAccess} onBusyChange={setAccessBusy} /> : <LoginPage floating onRequestClose={closeAccess} onBusyChange={setAccessBusy} onSignIn={onSignIn} workspaceRole={workspaceRole} sessionMessage={sessionMessage} />}
+        </AuthTransition>
       </dialog>}
     </div>
   )

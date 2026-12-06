@@ -77,6 +77,8 @@ test("client activation and existing login use the API contract at mobile and de
   await submit()
   await waitText("pending activation")
   await page.click('a[href="/client/activate"]')
+  await page.wait("!!document.querySelector('.owned-activation-legacy')")
+  await page.click('.owned-activation-legacy')
   await waitText("Activate your client account")
   for (const width of [320, 375, 768, 1440]) {
     await page.call("Emulation.setDeviceMetricsOverride", { width, height: 800, mobile: width <= 768, deviceScaleFactor: 1 })
@@ -107,6 +109,8 @@ test("client activation and existing login use the API contract at mobile and de
   await waitText("Account already active")
   assert.equal(await page.evaluate('!!document.querySelector(".login-form")'), false)
   await navigate("/client/activate")
+  await page.wait("!!document.querySelector('.owned-activation-legacy')")
+  await page.click('.owned-activation-legacy')
   await waitText("Activate your client account")
   outcome = "active"
   await enter([user.email, "valid-code", "ExamplePass12", "ExamplePass12"])

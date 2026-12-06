@@ -228,7 +228,7 @@ export default function LoginPage({
                     setEmail(event.target.value)
                     setError("")
                   }}
-                  onBlur={() => touch("email")}
+                  onBlur={() => { if (!floating || email || submitted) touch("email") }}
                   aria-invalid={Boolean(error || emailError)}
                   aria-describedby={emailError ? "login-email-error" : undefined}
                   required
@@ -258,7 +258,7 @@ export default function LoginPage({
                       setCapsLock(event.getModifierState("CapsLock"))
                     }
                     onBlur={() => {
-                      touch("password")
+                      if (!floating || password || submitted) touch("password")
                       setCapsLock(false)
                     }}
                     aria-invalid={Boolean(error || passwordError)}
@@ -310,7 +310,7 @@ export default function LoginPage({
                     : admin ? "Sign in to administration" : staff ? "Sign in to workspace" : floating ? "Sign in to your project." : "Sign in to your project"}
               </Button>
             </form>
-            {internal ? <p className="admin-restricted-note"><Icon name="lock" size={15} /><span>{admin ? "Restricted to authorized 10 Builders administrators." : "Access is based on your assigned account role."}</span></p> : <p className="client-login-note">{floating ? "Need help accessing your account? Contact 10 Builders." : "Use your registered email and SiteLine password. Contact 10 Builders if you need help accessing your account."}</p>}
+            {internal ? <p className="admin-restricted-note"><Icon name="lock" size={15} /><span>{admin ? "Restricted to authorized 10 Builders administrators." : "Access is based on your assigned account role."}</span></p> : <p className="client-login-note">{floating ? "For account assistance, please contact 10 Builders." : "Use your registered email and SiteLine password. Contact 10 Builders if you need help accessing your account."}</p>}
           </div>
 
         </section>
