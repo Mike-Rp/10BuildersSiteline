@@ -15,6 +15,6 @@ The public page uses Lenis for smooth scrolling and keeps the Home, Features, Ho
 
 ## Local run
 
-Install frontend packages with `pnpm install --ignore-workspace --frozen-lockfile` and backend packages with `npm ci` inside `Thesis-Backend`. Configure the backend using its `.env.example` and use a local or authorized test database. Run `node scripts/dev.mjs` from the frontend project directory. The frontend serves `http://localhost:8443/` and the API uses the backend's configured port. For design-only preview, run `node node_modules/vite/bin/vite.js --host 127.0.0.1 --port 8443`.
+Install frontend packages with `npm ci` and backend packages with `npm ci` inside `Thesis-Backend`. Configure the backend using its `.env.example` and use a local or authorized test database. Run `node scripts/dev.mjs` from the frontend project directory. The frontend serves `http://localhost:8443/` and the API uses the backend's configured port. For design-only preview, run `node node_modules/vite/bin/vite.js --host 127.0.0.1 --port 8443`.
 
 The local browser check can run against port 8443 with `node --test tests/landing-browser.mjs`. It checks section positions, active navigation, browser history, mobile menu, reduced motion, direct links, FAQ and allocation tabs, Client Access routing, images, and horizontal overflow from 320 to 1440 pixels. The client role smoke check uses an isolated PGlite database: `node --experimental-strip-types tests/ui-smoke.mjs f.uy`.
