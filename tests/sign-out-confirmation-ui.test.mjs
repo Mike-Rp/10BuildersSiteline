@@ -155,8 +155,9 @@ test("all roles confirm manual sign-out on desktop and mobile; cancellation neve
         assert.equal(client.getToken(), "")
         assert.equal(w.localStorage.getItem(`siteline-recent-projects:${user.id}`), null)
         assert.equal(w.sessionStorage.getItem(`siteline-dashboard-session-greeting:${user.id}`), null)
-        assert.ok(!!document.querySelector("form.login-form"), `Confirmed ${role} logout must return to login`)
-        assert.equal(w.location.pathname, role === 'client' ? '/client/login' : '/login')
+        assert.ok(document.querySelector(role === 'client' ? '.public-landing' : 'form.login-form'), `Confirmed ${role} logout returns to its public entry`)
+        assert.equal(w.location.pathname, role === 'client' ? '/' : '/login')
+        if (role === 'client') assert.equal(document.querySelector('.client-auth-dialog'), null)
         assert.equal(!!document.querySelector('.admin-access-badge'), role !== 'client')
         await act(() => root.render(null))
       }

@@ -36,6 +36,10 @@ export function loginPath(portal: LoginPortal) {
   if (currentDomain()) return currentDomain() === "client" ? "/client/login" : "/"
   return portal === "client" ? "/client/login" : "/login"
 }
+// Logout is a public landing entry for clients; direct sign-in links keep their route.
+export function logoutPath(portal: LoginPortal) {
+  return portal === "client" ? "/" : loginPath(portal)
+}
 export function shareLoginPath(portal: LoginPortal) {
   if (currentDomain()) return PORTAL_ORIGINS[portal] + (portal === "admin" ? "/?tab=admin" : portal === "client" ? "/client/login" : "/")
   return portal === "admin" ? "/login?tab=admin" : loginPath(portal)

@@ -77,7 +77,7 @@ import LoginPage from "./LoginPage"
 import LandingPage from "./landing/LandingPage"
 import ClientActivationPage from "./ClientActivationPage"
 import { CLIENT_ACCOUNT_PENDING, clientActivationLabel } from "./client-activation"
-import { canonicalizeLoginEntry, currentLoginPortal, loginPortalForRole, loginPath, isLandingPath, isPublicLandingPath, navigateToWorkspace, type LoginPortal } from "./login-portal"
+import { canonicalizeLoginEntry, currentLoginPortal, loginPortalForRole, loginPath, logoutPath, isLandingPath, isPublicLandingPath, navigateToWorkspace, type LoginPortal } from "./login-portal"
 import { isClientActivationPath, roleAllowedOnHost } from "./portal-domain"
 import { SIGN_IN_MESSAGES, guardedSignIn, localAttemptStore } from "./signInPolicy"
 import { assertCanSignIn } from "./auth"
@@ -836,7 +836,7 @@ function AppInner() {
     signOut.cancel()
     setSigningOut(true)
     const portal = currentLoginPortal()
-    changeRoute(loginPath(portal), true, { loginPortal: portal })
+    changeRoute(logoutPath(portal), true, { loginPortal: portal })
     setRoutePath(window.location.pathname)
     setLoginPortal(portal)
     clearSession()
