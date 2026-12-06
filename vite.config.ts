@@ -1,4 +1,4 @@
-import { defineConfig, type HtmlTagDescriptor, type Plugin } from 'vite'
+import { defineConfig, loadEnv, type HtmlTagDescriptor, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import path from 'node:path'
@@ -10,6 +10,10 @@ import siteConfiguration from './.figma/make/site.json'
 export default defineConfig(({ mode }) => {
   // .figma/make/deploy-preview passes `--mode development` for cached-preview builds.
   const emitSourcemaps = mode === 'development'
+  const localEnv = loadEnv(mode, process.cwd(), '')
+  const configuredApi = process.env.VITE_API_URL || localEnv.VITE_API_URL
+  const apiTarget = process.env.API_PROXY_TARGET || (configuredApi?.startsWith('http') ? new URL(configuredApi).origin : `http://127.0.0.1:${process.env.API_PORT || 3000}`)
+  const apiProxy = { '/api': { target: apiTarget, changeOrigin: true } }
 
   return {
     base: process.env.FIGMA_PUBLIC_URL ? `${process.env.FIGMA_PUBLIC_URL}/` : '/',
@@ -31,16 +35,19 @@ react(),
       },
     },
     server: {
+      proxy: apiProxy,
       host: '127.0.0.1',
       port: parseInt(process.env.PORT || '8443'),
       strictPort: true,
       watch: {
         ignored: [
           '**/.figma/**',
+          '**/tmp/**',
 ],
       },
     },
     preview: {
+      proxy: apiProxy,
       host: '127.0.0.1',
       port: parseInt(process.env.PORT || '8443'),
     },

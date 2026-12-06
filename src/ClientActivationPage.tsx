@@ -5,6 +5,7 @@ import { loginPath } from "./login-portal"
 import { Button, Field, Icon } from "./ui"
 import "./login-page.css"
 import ClientOwnedActivation from "./ClientOwnedActivation"
+import { ArrowLeft, Eye, EyeOff, UserRoundCheck, X } from 'lucide-react'
 
 const empty = { email: "", code: "", password: "", confirmation: "" }
 const fields = [
@@ -14,27 +15,37 @@ const fields = [
   { name: "confirmation", label: "Confirm SiteLine password", type: "password", autoComplete: "new-password" },
 ] as const
 
-export default function ClientActivationPage() {
+export default function ClientActivationPage({ embedded = false, onBack, onClose, onBusyChange }: { embedded?: boolean; onBack?: () => void; onClose?: () => void; onBusyChange?: (busy: boolean) => void }) {
   const [configuration, setConfiguration] = useState<{ client_owned: boolean }>()
   const [failure, setFailure] = useState(false)
   const [legacy, setLegacy] = useState(false)
+  const [busy, setBusy] = useState(false)
+  useEffect(() => { onBusyChange?.(busy); return () => onBusyChange?.(false) }, [busy, onBusyChange])
   useEffect(() => {
     const controller = new AbortController()
     api<{ client_owned: boolean }>("/auth/client/activation-config", { signal: controller.signal }).then(setConfiguration).catch(() => { if (!controller.signal.aborted) setFailure(true) })
     return () => controller.abort()
   }, [])
-  if (!legacy) return <ClientOwnedActivation serviceAvailable={configuration?.client_owned === true}
+  const content = !legacy ? <ClientOwnedActivation embedded={embedded} onBack={onBack} onBusyChange={setBusy} availabilityPending={!configuration && !failure} serviceAvailable={configuration?.client_owned === true}
     availabilityMessage={failure ? "Registration is temporarily unavailable. Please try again later." : !configuration ? "Checking registration availability…" : "New account registration is not enabled yet. Existing activation codes can still be used below."}
-    onLegacy={() => setLegacy(true)} />
-  return <LegacyClientActivation />
+    onLegacy={() => setLegacy(true)} /> : <LegacyClientActivation embedded={embedded} onBack={onBack} onBusyChange={setBusy} />
+  if (!embedded) return content
+  return <div className="client-activation-panel">
+    <div className="activation-modal-actions"><button type="button" disabled={busy} onClick={onBack}><ArrowLeft size={17} aria-hidden="true" />Back to sign in</button><button type="button" disabled={busy} onClick={onClose} aria-label="Close account activation"><X size={20} aria-hidden="true" /></button></div>
+    <div className="client-auth-icon"><UserRoundCheck size={24} aria-hidden="true" /></div>
+    <div key={legacy ? 'legacy' : 'current'} className="auth-transition-content">{content}</div>
+    <p className="activation-assistance">For account assistance, please contact 10 Builders.</p>
+  </div>
 }
 
-function LegacyClientActivation() {
+function LegacyClientActivation({ embedded = false, onBack, onBusyChange }: { embedded?: boolean; onBack?: () => void; onBusyChange?: (busy: boolean) => void }) {
+  const [visible, setVisible] = useState<Record<string, boolean>>({})
   const [draft, setDraft] = useState(empty)
   const [showValidation, setShowValidation] = useState(false)
   const [serverError, setServerError] = useState("")
   const [codeError, setCodeError] = useState("")
   const [busy, setBusy] = useState(false)
+  useEffect(() => { onBusyChange?.(busy) }, [busy, onBusyChange])
   const [outcome, setOutcome] = useState<"activated" | "existing">()
   const request = useRef<AbortController | undefined>(undefined)
   const heading = useRef<HTMLHeadingElement>(null)
@@ -100,7 +111,8 @@ function LegacyClientActivation() {
     }
   }
 
-  return <main className="login-page login-redesign client-login client-activation">
+  const Root = embedded ? 'div' : 'main'
+  return <Root className={embedded ? 'embedded-legacy-activation' : "login-page login-redesign client-login client-activation"}>
     <section className="login-card" aria-labelledby="activation-heading">
       <div className="login-panel">
         <div className="login-brand">
@@ -115,19 +127,19 @@ function LegacyClientActivation() {
           {fields.map(({ label, ...field }) => {
             const error = (field.name === "code" && codeError) || (showValidation ? errors[field.name] : undefined)
             return <Field key={field.name} label={label} error={error}>
-              <input {...field} required disabled={busy} value={draft[field.name]}
+              <div className="owned-activation-input"><input {...field} type={field.type === 'password' && visible[field.name] ? 'text' : field.type} aria-label={label} required disabled={busy} value={draft[field.name]}
                 spellCheck={false} autoCapitalize="none" onChange={event => {
                   setDraft({ ...draft, [field.name]: event.target.value })
                   setServerError("")
                   if (field.name === "code" || field.name === "email") setCodeError("")
-                }} />
+                }} />{field.type === 'password' && <button type="button" className="owned-password-toggle" disabled={busy} aria-label={`${visible[field.name] ? 'Hide' : 'Show'} ${label.toLowerCase()}`} onClick={() => setVisible(current => ({...current, [field.name]: !current[field.name]}))}>{visible[field.name] ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}</button>}</div>
             </Field>
           })}
           {serverError && <div className="login-error" role="alert"><Icon name="alert" size={18} />{serverError}</div>}
           <Button type="submit" variant="primary full-width login-submit" disabled={busy}>{busy ? "Activating…" : "Activate Account"}</Button>
         </form>}
-        <p className="client-login-note"><a href={loginPath("client")}>{outcome ? "Continue to client sign-in" : "Back to client sign-in"}</a></p>
+        <p className="client-login-note"><a href={loginPath("client")} onClick={embedded ? event => { event.preventDefault(); if (!busy) onBack?.() } : undefined}>{outcome ? "Continue to Sign In" : "Back to Sign In"}</a></p>
       </div>
     </section>
-  </main>
+  </Root>
 }

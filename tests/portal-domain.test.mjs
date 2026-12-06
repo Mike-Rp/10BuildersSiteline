@@ -2,7 +2,7 @@ import assert from "node:assert/strict"
 import test from "node:test"
 import { JSDOM } from "jsdom"
 import { domainPortal, portalDomainRedirect, roleAllowedOnHost } from "../src/portal-domain.ts"
-import { canonicalizeLoginEntry, currentLoginPortal, loginPath, shareLoginPath, navigateToWorkspace } from "../src/login-portal.ts"
+import { canonicalizeLoginEntry, currentLoginPortal, isPublicLandingPath, loginPath, shareLoginPath, navigateToWorkspace } from "../src/login-portal.ts"
 
 test("each domain rejects the other portal's paths while preserving its own role routes", () => {
   assert.equal(domainPortal("10buildline.site"), "client")
@@ -18,8 +18,8 @@ test("each domain rejects the other portal's paths while preserving its own role
     assert.equal(portalDomainRedirect(new URL(`https://${host}/api/v1/health`)), undefined)
   }
   for (const path of ["/login", "/login?tab=admin", "/admin", "/admin/", "/admin/login", "/staff", "/staff/login", "/admin/team", "/opm", "/opm/documents?filter=active#top", "/spm", "/spm/resources"]) {
-    assert.equal(portalDomainRedirect(new URL(`https://10buildline.site${path}`)), "/")
-    assert.equal(portalDomainRedirect(new URL(`https://www.10buildline.site${path}`)), "/")
+    assert.equal(portalDomainRedirect(new URL(`https://10buildline.site${path}`)), "/client/login")
+    assert.equal(portalDomainRedirect(new URL(`https://www.10buildline.site${path}`)), "/client/login")
     assert.equal(portalDomainRedirect(new URL(`https://staff.10buildline.site${path}`)), path === '/staff' ? '/' : undefined)
   }
   for (const path of ["/client", "/client/", "/client/login", "/client/overview", "/client/projects/123/documents?source=link#document"]) {
@@ -44,9 +44,10 @@ test("unknown routes return to the same root and role checks never navigate acro
       for (const path of ['/unknown','/client/unknown','/admin/unknown','/opm/team','/login/extra','/client/projects/%broken/documents']) {
         dom.reconfigure({url:`https://${host}${path}?tab=admin#invalid`})
         dom.window.history.replaceState(null,'',path+'?tab=admin#invalid')
-        assert.equal(portalDomainRedirect(dom.window.location),'/')
+        const fallback = host === '10buildline.site' || host === 'www.10buildline.site' ? '/client/login' : '/'
+        assert.equal(portalDomainRedirect(dom.window.location), fallback)
         canonicalizeLoginEntry()
-        assert.equal(dom.window.location.href,`https://${host}/`)
+        assert.equal(dom.window.location.href,`https://${host}${fallback}`)
         const length = dom.window.history.length
         canonicalizeLoginEntry()
         assert.equal(dom.window.history.length,length,'The root does not redirect again')
@@ -58,7 +59,7 @@ test("unknown routes return to the same root and role checks never navigate acro
         if (!allowed) {
           assert.equal(navigateToWorkspace(role,true),'/')
           assert.equal(dom.window.location.hostname,host)
-          assert.equal(loginPath(role === 'client' ? 'client' : 'staff'),'/')
+          assert.equal(loginPath(role === 'client' ? 'client' : 'staff'),host === '10buildline.site' || host === 'www.10buildline.site' ? '/client/login' : '/')
         }
       }
     }
@@ -76,16 +77,16 @@ test("domain roots and legacy logins retain the selected portal, query and hash,
     for (const [host, path, portal, canonical] of [
       ["10buildline.site", "/", "client", "/"],
       ["10buildline.site", "/?tab=admin", "client", "/?tab=admin"],
-      ["10buildline.site", "/client/login?source=link#form", "client", "/?source=link#form"],
-      ["10buildline.site", "/admin", "client", "/"],
-      ["10buildline.site", "/admin/dashboard", "client", "/"],
-      ["10buildline.site", "/admin/login?tab=admin", "client", "/"],
-      ["10buildline.site", "/login?tab=admin", "client", "/"],
-      ["10buildline.site", "/opm/documents", "client", "/"],
-      ["10buildline.site", "/spm/resources", "client", "/"],
-      ["www.10buildline.site", "/login", "client", "/"],
-      ["www.10buildline.site", "/admin/login?tab=admin", "client", "/"],
-      ["www.10buildline.site", "/client/login", "client", "/"],
+      ["10buildline.site", "/client/login?source=link#form", "client", "/client/login?source=link#form"],
+      ["10buildline.site", "/admin", "client", "/client/login"],
+      ["10buildline.site", "/admin/dashboard", "client", "/client/login"],
+      ["10buildline.site", "/admin/login?tab=admin", "client", "/client/login"],
+      ["10buildline.site", "/login?tab=admin", "client", "/client/login"],
+      ["10buildline.site", "/opm/documents", "client", "/client/login"],
+      ["10buildline.site", "/spm/resources", "client", "/client/login"],
+      ["www.10buildline.site", "/login", "client", "/client/login"],
+      ["www.10buildline.site", "/admin/login?tab=admin", "client", "/client/login"],
+      ["www.10buildline.site", "/client/login", "client", "/client/login"],
       ["staff.10buildline.site", "/", "staff", "/"],
       ["staff.10buildline.site", "/?tab=admin", "admin", "/?tab=admin"],
       ["staff.10buildline.site", "/login?tab=admin", "admin", "/?tab=admin"],
@@ -104,8 +105,8 @@ test("domain roots and legacy logins retain the selected portal, query and hash,
       canonicalizeLoginEntry()
       assert.equal(dom.window.location.pathname + dom.window.location.search + dom.window.location.hash, canonical)
       assert.equal(currentLoginPortal(), portal)
-      assert.equal(loginPath(portal), "/")
-      assert.equal(shareLoginPath("client"), "https://10buildline.site/")
+      assert.equal(loginPath(portal), host === '10buildline.site' || host === 'www.10buildline.site' ? '/client/login' : '/')
+      assert.equal(shareLoginPath("client"), "https://10buildline.site/client/login")
       assert.equal(shareLoginPath("staff"), "https://staff.10buildline.site/")
       assert.equal(shareLoginPath("admin"), "https://admin.10buildline.site/?tab=admin")
     }
@@ -114,6 +115,10 @@ test("domain roots and legacy logins retain the selected portal, query and hash,
     canonicalizeLoginEntry()
     assert.equal(dom.window.location.pathname, "/")
     assert.equal(shareLoginPath("staff"), "/login")
+    assert.equal(isPublicLandingPath('/', 'localhost'), true)
+    assert.equal(isPublicLandingPath('/', '10buildline.site'), true)
+    assert.equal(isPublicLandingPath('/', 'staff.10buildline.site'), false)
+    assert.equal(isPublicLandingPath('/client/login', 'localhost'), false)
   } finally {
     dom.window.close()
     previous ? Object.defineProperty(globalThis, "window", previous) : delete globalThis.window

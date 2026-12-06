@@ -105,6 +105,12 @@ async function request<T>(
           if (typeof window !== "undefined") window.dispatchEvent(new window.CustomEvent(SESSION_REPLACED_EVENT, { detail: failure.error.message }))
         }
       }
+      if (path.startsWith('/auth/') && (!response.ok || !response.headers.get('content-type')?.includes('application/json'))) {
+        // Only method, endpoint path and status: never log credentials or response bodies.
+        if (import.meta.env?.DEV) console.warn('[auth request]', { method: init.method || 'GET', path, status: response.status })
+        if (response.status === 404 || response.status >= 500 || (response.ok && !response.headers.get('content-type')?.includes('application/json')))
+          throw new ApiError(path.endsWith('/login') ? "We couldn't sign you in right now. Please try again later." : "We couldn't complete this account request right now. Please try again later.", response.status, 'AUTH_SERVICE_UNAVAILABLE')
+      }
       const result = await consume(response)
       if (interactive && response.ok && token === getToken()) showActionResult(init.body instanceof FormData ? "Your file was received by the server." : "Your request was completed successfully.")
       return result
@@ -115,7 +121,7 @@ async function request<T>(
     if (error instanceof RequestTimeoutError) throw new ApiError(error.message, 0, "REQUEST_TIMEOUT")
     if (init.signal?.aborted) throw error
     throw new ApiError(
-      "Cannot reach the server. Check that the backend is running.",
+      "Unable to connect. Please try again in a moment.",
       0,
     )
   } finally {

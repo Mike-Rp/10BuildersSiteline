@@ -5,7 +5,7 @@ import { createServer } from "vite"
 import React, { act } from "react"
 
 test("login asks which device to use and replaces a session only after confirmation", async () => {
-  const dom = new JSDOM('<div id="root"></div>', { url: "http://localhost", pretendToBeVisual: true })
+  const dom = new JSDOM('<div id="root"></div>', { url: "http://localhost/client/login", pretendToBeVisual: true })
   const previous = new Map()
   for (const [key, value] of Object.entries({ window: dom.window, document: dom.window.document, HTMLElement: dom.window.HTMLElement,
     IS_REACT_ACT_ENVIRONMENT: true, requestAnimationFrame: dom.window.requestAnimationFrame.bind(dom.window), cancelAnimationFrame: dom.window.cancelAnimationFrame.bind(dom.window) })) {

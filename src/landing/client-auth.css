@@ -1,0 +1,143 @@
+#root .public-landing .client-auth-dialog {
+  position: fixed;
+  inset: 0;
+  width: min(480px, calc(100vw - 32px));
+  max-width: none;
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid #dce5f1;
+  border-radius: 20px;
+  background: #fff;
+  color: var(--color-lb-ink);
+  box-shadow: 0 24px 64px rgb(9 28 58 / 24%);
+  animation: client-auth-enter 210ms ease-out both;
+}
+
+#root .public-landing .client-auth-dialog::backdrop {
+  background: rgb(9 28 58 / 72%);
+  animation: client-auth-backdrop 210ms ease-out both;
+}
+
+#root .public-landing .client-auth-panel { position: relative; padding: 32px; }
+#root .public-landing .client-auth-card,
+#root .public-landing .client-auth-panel .login-panel,
+#root .public-landing .client-auth-panel .login-content { width: 100%; max-width: none; margin: 0; padding: 0; border: 0; background: #fff; box-shadow: none; }
+#root .public-landing .client-auth-panel .login-panel { display: block; }
+
+#root .public-landing .client-auth-close {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 10px;
+  background: #fff;
+  color: var(--color-lb-ink);
+  cursor: pointer;
+}
+#root .public-landing .client-auth-close:hover:not(:disabled) { background: var(--color-lb-mist); }
+#root .public-landing .client-auth-close:disabled { opacity: .45; cursor: not-allowed; }
+
+#root .public-landing .client-auth-icon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 12px;
+  background: #eaf2ff;
+  color: var(--color-lb-royal);
+}
+#root .public-landing .client-auth-panel .login-heading { margin: 20px 0 28px; }
+#root .public-landing .client-auth-panel .login-heading h1 { font-size: 28px; line-height: 1.18; font-weight: 700; letter-spacing: -.025em; color: var(--color-lb-ink); }
+#root .public-landing .client-auth-panel .login-heading p { margin-top: 10px; font-size: 16px; line-height: 1.55; color: var(--color-lb-muted); }
+
+#root .public-landing .client-auth-panel .login-form { display: flex; flex-direction: column; gap: 16px; }
+#root .public-landing .client-auth-panel .login-form .field { gap: 8px; }
+#root .public-landing .client-auth-panel .login-form .field > label { font-size: 15px; font-weight: 600; color: var(--color-lb-ink); }
+#root .public-landing .client-auth-input-wrap,
+#root .public-landing .client-auth-panel .password-field { position: relative; }
+#root .public-landing .client-auth-field-icon { position: absolute; top: 50%; left: 16px; z-index: 1; transform: translateY(-50%); color: #537093; pointer-events: none; }
+#root .public-landing .client-auth-panel .login-form input {
+  display: block;
+  width: 100%;
+  min-height: 52px;
+  padding: 12px 52px 12px 48px;
+  border: 1px solid #b8c9dd;
+  border-radius: 10px;
+  background: #fff;
+  color: var(--color-lb-ink);
+  font: inherit;
+  font-size: 16px;
+}
+#root .public-landing .client-auth-panel .login-form input::placeholder { color: #687f9b; }
+#root .public-landing .client-auth-panel .login-form input:focus { border-color: var(--color-lb-royal); outline: 3px solid #dbe9ff; outline-offset: 1px; }
+#root .public-landing .client-auth-panel .login-form input[aria-invalid="true"] { border-color: var(--color-lb-royal); }
+#root .public-landing .client-auth-panel .password-field .password-toggle { top: 4px; right: 4px; display: grid; place-items: center; width: 44px; min-width: 44px; height: 44px; min-height: 44px; padding: 0; border: 0; border-radius: 8px; background: transparent; color: var(--color-lb-royal); }
+#root .public-landing .client-auth-panel .password-field .password-toggle:hover { background: var(--color-lb-mist); }
+#root .public-landing .client-auth-panel .field-error { font-size: 14px; line-height: 1.45; color: var(--color-lb-royal); }
+
+#root .public-landing .client-auth-panel .login-submit { order: 1; width: 100%; min-height: 52px; margin-top: 4px; border: 1px solid var(--color-lb-royal); border-radius: 10px; background: var(--color-lb-royal); color: #fff; font-size: 16px; font-weight: 700; }
+#root .public-landing .client-auth-panel .login-submit:hover:not(:disabled) { background: var(--color-lb-royal-hover); }
+#root .public-landing .client-auth-panel .login-submit:disabled { opacity: .65; cursor: not-allowed; }
+#root .public-landing .client-auth-panel .login-help { order: 2; margin: 0; text-align: center; font-size: 15px; }
+#root .public-landing .client-auth-panel .login-help a { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-lb-royal); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+#root .public-landing .client-auth-panel .client-login-note { margin: 18px 0 0; padding: 18px 0 0; border-top: 1px solid var(--color-lb-line); color: var(--color-lb-muted); font-size: 14px; line-height: 1.55; text-align: center; }
+#root .public-landing .client-auth-panel .login-error { border-color: #c5d9f9; background: #edf4ff; color: var(--color-lb-ink); }
+#root .public-landing .client-auth-loading { padding: 32px; color: var(--color-lb-ink); font-size: 16px; text-align: center; }
+
+@keyframes client-auth-enter { from { opacity: 0; transform: translateY(8px) scale(.985); } to { opacity: 1; transform: none; } }
+@keyframes client-auth-backdrop { from { opacity: 0; } to { opacity: 1; } }
+
+@media (max-width: 480px) {
+  #root .public-landing .client-auth-panel { padding: 28px 24px; }
+  #root .public-landing .client-auth-panel .login-heading h1 { font-size: 26px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #root .public-landing .client-auth-dialog,
+  #root .public-landing .client-auth-dialog::backdrop { animation: none; }
+}
+
+#root .public-landing .client-auth-brand { margin-bottom: 24px; padding-right: 32px; }
+#root .public-landing .client-auth-brand img { width: 20px; height: 32px; }
+#root .public-landing .client-auth-brand .approved-brand > span { font-size: 17px; }
+#root .public-landing .client-auth-dialog { border-radius:16px; }
+.public-landing .auth-transition-shell { overflow:hidden; }
+.public-landing .auth-transition-content { animation:auth-form-in 280ms cubic-bezier(.22,1,.36,1); }
+.public-landing .client-activation-panel { padding:28px 32px; }
+.public-landing .activation-modal-actions { display:flex; justify-content:space-between; align-items:center; margin:-8px -8px 20px; gap:12px; }
+.public-landing .activation-modal-actions button { display:inline-flex; gap:8px; align-items:center; justify-content:center; min-height:44px; min-width:44px; padding:8px; background:white; border:0; color:#174dce; font:inherit; font-size:14px; cursor:pointer; }
+.public-landing .activation-modal-actions button:disabled { opacity:.5; cursor:not-allowed; }
+.public-landing .client-activation-panel .owned-activation-content h1 { margin:20px 0 10px; font-size:28px; line-height:1.2; font-weight:600; letter-spacing:-.025em; color:#0b214a; }
+.public-landing .client-activation-panel .owned-activation-content > p { font-size:15px; line-height:1.6; }
+.public-landing .client-activation-panel form { display:grid; gap:14px; margin-top:22px; }
+.public-landing .client-activation-panel label { font-size:15px; font-weight:600; }
+.public-landing .activation-field-icon { position:absolute; top:50%; left:14px; transform:translateY(-50%); color:#537093; pointer-events:none; }
+.public-landing .client-activation-panel input { width:100%; min-height:50px; background:#fff; border:1px solid #b8c9dd; border-radius:8px; padding:12px 46px; color:#0b214a; font-size:16px; }
+.public-landing .client-activation-panel input:disabled { background:#f2f5fa; color:#687f9b; }
+.public-landing .client-activation-panel .owned-password-toggle { width:44px; height:44px; color:#174dce; }
+.public-landing .client-activation-panel form > .button.primary { min-height:50px; background:#174dce; border-color:#174dce; color:white; border-radius:8px; font-size:16px; }
+.public-landing .client-activation-panel form > .button:disabled { opacity:.55; }
+.public-landing .client-activation-panel .activation-availability-inline { display:flex; align-items:center; gap:8px; padding:0; border:0; background:none; font-size:13px; color:#526788; }
+.public-landing .activation-loader { flex:none; animation:activation-spin 1s linear infinite; }
+.public-landing .client-activation-panel .owned-activation-legacy { min-height:44px; color:#174dce; }
+.public-landing .activation-assistance { border-top:1px solid #dce5f1; padding-top:18px; margin-top:18px; font-size:14px; color:#526788; line-height:1.6; text-align:center; }
+.public-landing .embedded-legacy-activation .login-brand { display:none; }
+.public-landing .embedded-legacy-activation :is(.login-card,.login-panel) { display:block; width:100%; min-height:0; padding:0; border:0; box-shadow:none; }
+.public-landing .embedded-legacy-activation .login-heading { margin:20px 0; }
+.public-landing .embedded-legacy-activation input { padding-left:14px; }
+@keyframes auth-form-in { from { opacity:0; } to { opacity:1; } }
+@keyframes activation-spin { to { transform:rotate(360deg); } }
+@media(max-width:480px) { .public-landing .client-activation-panel { padding:24px; } }
+@media(prefers-reduced-motion:reduce) { .public-landing .auth-transition-content,.public-landing .activation-loader { animation:none; } }
+#root .public-landing .client-activation-panel .owned-activation-input input { padding:12px 46px; min-height:50px; font-size:16px; background:#fff; border:1px solid #b8c9dd; border-radius:8px; }
+#root .public-landing .client-activation-panel .owned-activation-input input:disabled { background:#f2f5fa; color:#687f9b; }
+#root .public-landing .client-activation-panel form > .button.primary { min-height:50px; background:#174dce; border-color:#174dce; color:#fff; }
+#root .public-landing .embedded-legacy-activation .owned-activation-input input { padding-left:14px; }

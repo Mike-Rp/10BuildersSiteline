@@ -67,10 +67,10 @@ test("an unavailable backend rejects login and data loading instead of returning
   t.mock.method(globalThis, "fetch", async () => {
     throw new Error("offline")
   })
-  await assert.rejects(login("Admin", "Password"), /Cannot reach the server/)
+  await assert.rejects(login("Admin", "Password"), /Unable to connect/)
   await assert.rejects(
     loadState({ id: "db-admin", role: "admin" }),
-    /Cannot reach the server/,
+    /Unable to connect/,
   )
   assert.equal(getToken(), "")
 })

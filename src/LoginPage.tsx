@@ -10,6 +10,8 @@ import LoginBanner from "./LoginBanner"
 import {AdminRecoveryForm} from './AdminAccountSecurity'
 import { CLIENT_ACTIVATION_PATH } from "./portal-domain"
 import { CLIENT_ACCOUNT_PENDING } from "./client-activation"
+import { CircleAlert, Eye, EyeOff, LockKeyhole, Mail, X } from "lucide-react"
+import Logo from "./landing/components/Logo"
 
 export default function LoginPage({
   checkingSession = false,
@@ -17,12 +19,18 @@ export default function LoginPage({
   sessionMessage,
   portal = "client",
   onSignIn,
+  floating = false,
+  onRequestClose,
+  onBusyChange,
 }: {
   checkingSession?: boolean
   workspaceRole?: Role
   sessionMessage?: string
   portal?: LoginPortal
   onSignIn: (email: string, password: string, replaceSession?: boolean) => Promise<void>
+  floating?: boolean
+  onRequestClose?: () => void
+  onBusyChange?: (busy: boolean) => void
 }) {
   const [resetOpen, setResetOpen] = useState(false)
   const [adminRecoveryOpen,setAdminRecoveryOpen]=useState(false)
@@ -71,6 +79,9 @@ export default function LoginPage({
   const admin = portal === "admin"
   const staff = portal === "staff"
   const internal = admin || staff
+  useEffect(() => {
+    onBusyChange?.(loading || checkingSession || Boolean(workspaceRole) || resetBusy || deviceChoice || resetOpen || adminRecoveryOpen)
+  }, [loading, checkingSession, workspaceRole, resetBusy, deviceChoice, resetOpen, adminRecoveryOpen, onBusyChange])
   // Field errors appear on submit and when a field is left (blur).
   const fieldErrors = validateSignInFields(email, password)
   const emailError =
@@ -118,7 +129,7 @@ export default function LoginPage({
     }
   }
 
-  if (workspaceRole) return <WorkspaceSkeleton role={workspaceRole} />
+  if (workspaceRole) return floating ? <p className="client-auth-loading" role="status">Opening your project…</p> : <WorkspaceSkeleton role={workspaceRole} />
   const keepCurrentDevice = () => {
     if (loading) return
     setDeviceChoice(false)
@@ -127,15 +138,17 @@ export default function LoginPage({
     setTouched(current => ({ ...current, password: false }))
     setDeviceNotice("Sign-in cancelled. The previous session was not changed.")
   }
+  const Root = floating ? "div" : "main"
   return (
-    <main className={`login-page login-redesign${internal ? " admin-login" : " client-login"}`}>
-      {internal && <LoginBanner background />}
-      <nav className="login-portal-nav" aria-label="Sign-in portals">
+    <Root className={floating ? "client-auth-panel" : `login-page login-redesign${internal ? " admin-login" : " client-login"}`}>
+      {!floating && internal && <LoginBanner background />}
+      {floating && <button type="button" className="client-auth-close" aria-label="Close client sign-in" disabled={loading || checkingSession || resetBusy || deviceChoice} onClick={onRequestClose}><X aria-hidden="true" size={20} /></button>}
+      {!floating && <nav className="login-portal-nav" aria-label="Sign-in portals">
         {internal ? <span className="login-portal-label">10 BUILDERS · {admin ? "ADMINISTRATOR" : "STAFF"} PORTAL</span> : <div className="login-brand">
           <span className="brand-mark company-logo-mark"><img src="/images/10-builders-logo.png" alt="10 Builders company logo" width="36" height="54" /></span>
           <span><strong>10BuildLine</strong><small>10 Builders and Development Corporation</small></span>
         </div>}
-      </nav>
+      </nav>}
       {deviceChoice && <Modal title="Account already signed in" onClose={keepCurrentDevice}>
         <p>{existingSessionMessage || "An existing session was active recently."}</p>
         <p className="subsection">Continue here to end the previous session, or cancel to leave it unchanged.</p>
@@ -174,7 +187,7 @@ export default function LoginPage({
           <div className="modal-actions"><Button disabled={resetBusy} onClick={() => setResetOpen(false)}>Cancel</Button>{resetStep !== "name" && <Button disabled={resetBusy} onClick={() => { setResetStep("name"); setResetError(""); setResetEmail("") }}>Edit name</Button>}{resetStep !== "contact" && <Button type="submit" variant="primary" disabled={resetBusy}>{resetBusy ? (resetStep === "name" ? "Searching…" : "Sending…") : resetStep === "name" ? "Find my account" : "Confirm and send to administrator"}</Button>}</div>
         </form>}
       </Modal>}
-      <div className="login-card">
+      <div className={floating ? "client-auth-card" : "login-card"}>
         <section className="login-panel" aria-label="Log in">
           {internal && <div className="login-brand">
             <span className="brand-mark company-logo-mark">
@@ -187,19 +200,21 @@ export default function LoginPage({
           </div>}
 
           <div className="login-content">
-            <div className={internal ? "admin-access-badge" : "client-access-badge"}><Icon name={internal ? "shield" : "home"} size={16} />{admin ? "Administrator access" : staff ? "Staff access" : "Client access"}</div>
+            {floating && <div className="client-auth-brand"><Logo /></div>}
+            {floating ? <div className="client-auth-icon"><LockKeyhole aria-hidden="true" size={24} strokeWidth={1.8} /></div> : <div className={internal ? "admin-access-badge" : "client-access-badge"}><Icon name={internal ? "shield" : "home"} size={16} />{admin ? "Administrator access" : staff ? "Staff access" : "Client access"}</div>}
             <div className="login-heading">
-              <h1>{admin ? "Administrator sign-in" : staff ? "Staff sign-in" : "Welcome to 10BuildLine"}</h1>
-              <p>{admin ? "Use your administrator account to manage the 10BuildLine workspace." : staff ? "For Office PMs and Site PMs." : "Sign in to follow your project’s progress, updates, and shared documents."}</p>
+              <h1 id={floating ? "client-auth-heading" : undefined}>{admin ? "Administrator sign-in" : staff ? "Staff sign-in" : "Welcome to 10BuildLine"}</h1>
+              <p id={floating ? "client-auth-description" : undefined}>{admin ? "Use your administrator account to manage the 10BuildLine workspace." : staff ? "For Office PMs and Site PMs." : floating ? "Sign in to stay connected with your construction project." : "Sign in to follow your project’s progress, updates, and shared documents."}</p>
             </div>
 
-            <form className="login-form" onSubmit={submit} noValidate>
+            <form className="login-form" onSubmit={submit} noValidate aria-busy={loading || checkingSession}>
               {(deviceNotice || sessionMessage) && <p className="notice" role="status">{deviceNotice || sessionMessage}</p>}
-              <Field
-                label={admin ? "Administrator email" : staff ? "Work email" : "Client email"}
-                error={emailError ? `⚠ ${emailError}` : undefined}
-              >
+              <div className="field">
+                <label htmlFor="login-email">{admin ? "Administrator email" : staff ? "Work email" : "Client email"}</label>
+                <div className={floating ? "client-auth-input-wrap" : ""}>
+                  {floating && <Mail aria-hidden="true" className="client-auth-field-icon" size={20} />}
                 <input
+                  id="login-email"
                   type="text"
                   inputMode="email"
                   autoCapitalize="none"
@@ -213,19 +228,21 @@ export default function LoginPage({
                     setEmail(event.target.value)
                     setError("")
                   }}
-                  onBlur={() => touch("email")}
+                  onBlur={() => { if (!floating || email || submitted) touch("email") }}
                   aria-invalid={Boolean(error || emailError)}
+                  aria-describedby={emailError ? "login-email-error" : undefined}
                   required
                 />
-              </Field>
-              <Field
-                label="Password"
-                error={passwordError ? `⚠ ${passwordError}` : undefined}
-              >
+                </div>
+                {emailError && <small id="login-email-error" className="field-error" role="alert">{emailError}</small>}
+              </div>
+              <div className="field">
+                <label htmlFor="login-password">Password</label>
                 <div className="password-field">
+                  {floating && <LockKeyhole aria-hidden="true" className="client-auth-field-icon" size={20} />}
                   <input
+                    id="login-password"
                     type={showPassword ? "text" : "password"}
-                    aria-label="Password"
                     autoComplete="current-password"
                     placeholder="Enter your password"
                     value={password}
@@ -241,10 +258,11 @@ export default function LoginPage({
                       setCapsLock(event.getModifierState("CapsLock"))
                     }
                     onBlur={() => {
-                      touch("password")
+                      if (!floating || password || submitted) touch("password")
                       setCapsLock(false)
                     }}
                     aria-invalid={Boolean(error || passwordError)}
+                    aria-describedby={passwordError ? "login-password-error" : undefined}
                     required
                   />
                   <Button
@@ -255,13 +273,14 @@ export default function LoginPage({
                     aria-pressed={showPassword}
                     disabled={loading || checkingSession}
                   >
-                    <Icon name={showPassword ? "eye-off" : "eye"} />
+                    {floating ? showPassword ? <EyeOff aria-hidden="true" size={20} /> : <Eye aria-hidden="true" size={20} /> : <Icon name={showPassword ? "eye-off" : "eye"} />}
                   </Button>
                 </div>
-              </Field>
+                {passwordError && <small id="login-password-error" className="field-error" role="alert">{passwordError}</small>}
+              </div>
               {capsLock && (
                 <small className="field-error caps-lock-warning" role="status">
-                  ⚠ {SIGN_IN_MESSAGES.capsLock}
+                  {SIGN_IN_MESSAGES.capsLock}
                 </small>
               )}
               <p className="login-help">
@@ -270,12 +289,12 @@ export default function LoginPage({
               </p>
               {remaining > 0 ? (
                 <div className="login-error" role="alert">
-                  <Icon name="alert" size={18} />
+                  {floating ? <CircleAlert aria-hidden="true" size={18} /> : <Icon name="alert" size={18} />}
                   <span>Too many attempts. Try again in <strong aria-live="off">{formatCountdown(remaining)}</strong> (minutes:seconds).</span>
                 </div>
               ) : error && (
                 <div className="login-error" role="alert">
-                  <Icon name="alert" size={18} />
+                  {floating ? <CircleAlert aria-hidden="true" size={18} /> : <Icon name="alert" size={18} />}
                   <span>{error}</span>
                 </div>
               )}
@@ -288,16 +307,16 @@ export default function LoginPage({
                   ? "Checking session…"
                   : loading
                     ? "Signing in…"
-                    : admin ? "Sign in to administration" : staff ? "Sign in to workspace" : "Sign in to your project"}
+                    : admin ? "Sign in to administration" : staff ? "Sign in to workspace" : floating ? "Sign in to your project." : "Sign in to your project"}
               </Button>
             </form>
-            {internal ? <p className="admin-restricted-note"><Icon name="lock" size={15} /><span>{admin ? "Restricted to authorized 10 Builders administrators." : "Access is based on your assigned account role."}</span></p> : <p className="client-login-note">Use your registered email and SiteLine password. Contact 10 Builders if you need help accessing your account.</p>}
+            {internal ? <p className="admin-restricted-note"><Icon name="lock" size={15} /><span>{admin ? "Restricted to authorized 10 Builders administrators." : "Access is based on your assigned account role."}</span></p> : <p className="client-login-note">{floating ? "For account assistance, please contact 10 Builders." : "Use your registered email and SiteLine password. Contact 10 Builders if you need help accessing your account."}</p>}
           </div>
 
         </section>
 
-        {!internal && <LoginBanner client />}
+        {!internal && !floating && <LoginBanner client />}
       </div>
-    </main>
+    </Root>
   )
 }

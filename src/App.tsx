@@ -74,9 +74,10 @@ import ProjectInquiries from "./ProjectInquiries"
 import TopbarDate from "./TopbarDate"
 import RoleWorkspace from "./RoleWorkspace"
 import LoginPage from "./LoginPage"
+import LandingPage from "./landing/LandingPage"
 import ClientActivationPage from "./ClientActivationPage"
 import { CLIENT_ACCOUNT_PENDING, clientActivationLabel } from "./client-activation"
-import { canonicalizeLoginEntry, currentLoginPortal, loginPortalForRole, loginPath, isLandingPath, navigateToWorkspace, type LoginPortal } from "./login-portal"
+import { canonicalizeLoginEntry, currentLoginPortal, loginPortalForRole, loginPath, isLandingPath, isPublicLandingPath, navigateToWorkspace, type LoginPortal } from "./login-portal"
 import { isClientActivationPath, roleAllowedOnHost } from "./portal-domain"
 import { SIGN_IN_MESSAGES, guardedSignIn, localAttemptStore } from "./signInPolicy"
 import { assertCanSignIn } from "./auth"
@@ -486,7 +487,7 @@ function AppInner() {
     // session that is restored. Never load another portal's workspace here.
     if (!roleAllowedOnHost(storedUser.role, window.location.hostname)) {
       setToken("")
-      changeRoute("/", true)
+      changeRoute(loginPath(currentLoginPortal()), true)
       setCheckingSession(false)
       return
     }
@@ -745,7 +746,7 @@ function AppInner() {
   }, freshLogin = false): Promise<Account> {
     if (!roleAllowedOnHost(user.role, window.location.hostname)) {
       setToken("")
-      changeRoute("/", true)
+      changeRoute(loginPath(currentLoginPortal()), true)
       throw new ApiError("This account cannot access this portal. Sign in with an account for this portal.", 403)
     }
     const requestToken = getToken()
@@ -2877,6 +2878,8 @@ function AppInner() {
   if (signedOut || !actor.id)
     return isClientActivationPath(routePath) && roleAllowedOnHost("client", window.location.hostname)
       ? <ClientActivationPage />
+      : isPublicLandingPath(routePath, window.location.hostname)
+      ? <LandingPage onSignIn={signIn} workspaceRole={loadingWorkspaceRole} sessionMessage={sessionMessage} />
       : <LoginPage key={loginPortal} portal={loginPortal} onSignIn={signIn} workspaceRole={loadingWorkspaceRole} sessionMessage={sessionMessage} />
   if(mustResetPassword)return <PasswordReset onComplete={()=>{resumePath.current=window.location.pathname;setPasswordChangeRequired(false);setMustResetPassword(false);setSignedOut(true);setRestoreAttempt(attempt=>attempt+1)}} onCancel={endSession} />
   if (actor.role === "client") {

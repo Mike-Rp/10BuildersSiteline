@@ -10,7 +10,7 @@ The Express backend is included directly in this repository under `Thesis-Backen
 
 1. Keep the existing database and records. For a brand new database only, first run `supabase/migrations/20261017000002_thesis_backend_schema.sql` in the Supabase SQL Editor. Do not rerun that initial schema over an existing database.
 2. Set `Thesis-Backend/.env` using `Thesis-Backend/.env.example`. Get the session pooler host, port and username from Supabase's Connect dialog. Set `DB_SERVER`, `DB_PORT`, `DB_USER`, `DB_NAME`, `DB_PASSWORD`, `PGSSLMODE` and `JWT_SECRET`. Keep `API_URL=/api/v1` and `PORT=3000`.
-3. From the repository root, install dependencies with `pnpm install` and `npm --prefix Thesis-Backend ci`.
+3. From the repository root, install dependencies with `npm ci` and `npm --prefix Thesis-Backend ci`.
 4. Apply the additive integration migration to the database selected in the backend environment:
    `npm --prefix Thesis-Backend run db:integrate`.
    This creates workspace settings and metadata, subcontractor selections, file storage if missing, and optional project fields. It preserves users, projects, companies and workers, enables RLS on its tables, and can be rerun.
