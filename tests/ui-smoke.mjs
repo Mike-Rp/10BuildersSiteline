@@ -40,6 +40,10 @@ const runs = [
 ]
 const loginPath = (email) => email === "patricia.domingo@10builders.com" ? "/admin/login" : email.endsWith("@10builders.com") ? "/staff/login" : "/client/login"
 let failed = false
+if (process.argv.includes('--proxy-check')) {
+  try { await (await import('./helpers/local-preview-auth.mjs')).checkLocalPreviewAuth(apiPort) }
+  catch (error) { failed = true; console.error(error.message) }
+}
 for (const [email, ...labels] of runs.filter(([e]) => !process.argv[2] || e.startsWith(process.argv[2]))) {
   const out = await new Promise((resolve) => {
     let buf = ""

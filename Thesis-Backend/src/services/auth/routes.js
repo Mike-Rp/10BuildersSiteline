@@ -8,6 +8,7 @@ router.post('/admin', adminLogin);
 router.post('/client/activate', loginFailureLimiter(), activateClient);
 router.get('/client/activation-config', ownedActivationConfig);
 router.post('/client/register/start', loginFailureLimiter(), beginOwnedActivation);
+router.post('/client/register/verify', loginFailureLimiter(), completeOwnedActivation);
 
 
 

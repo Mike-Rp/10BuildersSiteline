@@ -12,7 +12,8 @@ let restartTimer;
 const apiEnvironment = {...process.env};
 delete apiEnvironment.PORT;
 if(process.env.API_PORT)apiEnvironment.PORT=process.env.API_PORT;
-const web = spawn(process.execPath, ["node_modules/vite/bin/vite.js"], { cwd: root, stdio: "inherit", env: process.env });
+const preview = process.argv.includes('--preview');
+const web = spawn(process.execPath, ["node_modules/vite/bin/vite.js", ...(preview ? ['preview'] : [])], { cwd: root, stdio: "inherit", env: process.env });
 function stop(code = 0) {
     if (stopping)
         return;
