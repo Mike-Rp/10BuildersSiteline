@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { checkClientDashboard } from './client-dashboard-browser.mjs'
 import { preview } from 'vite'
 import { launchChrome } from '../browser/chrome.mjs'
 export async function checkLocalPreviewAuth(apiPort) {
@@ -26,6 +27,7 @@ export async function checkLocalPreviewAuth(apiPort) {
   await page.wait("location.pathname.startsWith('/client/') && !!document.querySelector('.client-portal')")
   await page.call('Page.reload')
   await page.wait("!!document.querySelector('.client-portal')")
+  if(process.env.CLIENT_DASHBOARD_CHECK) await checkClientDashboard(page)
   const oldToken = await page.evaluate("sessionStorage.getItem('siteline-api-token')")
   await page.click('[aria-label="Sign out"]')
   await page.wait("!!document.querySelector('[role=dialog]')")
@@ -50,6 +52,10 @@ export async function checkLocalPreviewAuth(apiPort) {
   await page.evaluate(`(()=>{const set=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set;for(const [id,value]of [['login-email','f.uy@aldenheights-hoa.com'],['login-password','Password@123']]){const input=document.getElementById(id);set.call(input,value);input.dispatchEvent(new Event('input',{bubbles:true}))}})()`)
   await page.evaluate("document.querySelector('.client-auth-dialog form').requestSubmit()")
   await page.wait("!!document.querySelector('.client-portal')")
+  await page.click('[aria-label="Sign out"]')
+  await page.wait("!!document.querySelector('[role=dialog]')")
+  await page.evaluate("[...document.querySelectorAll('[role=dialog] button')].find(button=>button.textContent.trim()==='Log Out').click()")
+  await page.wait("location.pathname === '/' && !!document.querySelector('.public-landing')")
   console.log('Client logout: current-host landing, modal closed, cleared token, server revocation, refresh, protected-route/Back guard and repeat modal sign-in passed.')
   console.log('Built Vite preview → configured proxy → real Express → isolated Postgres: activation configuration JSON, invalid credentials 401, modal login, client dashboard redirect and restored session passed.')
  } finally {

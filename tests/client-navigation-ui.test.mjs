@@ -117,10 +117,10 @@ test("Client sidebar toggle works on desktop, laptop and mobile with keyboard, r
     await resize(1366)
     assert.equal(toggle().getAttribute("aria-expanded"), "false", "desktop collapse choice survives viewport changes")
     assert.equal(document.body.style.overflow, "")
-    const css = await readFile(new URL("../src/client-overview.css", import.meta.url), "utf8")
+    const css = await readFile(new URL("../src/client-dashboard.css", import.meta.url), "utf8")
     assert.match(css, /sidebar-collapsed > \.main-shell\s*\{[^}]*margin-left: 0;[^}]*width: 100%/)
     assert.match(css, /\.sidebar-toggle\s*\{[^}]*display: inline-flex/)
-    assert.equal(network.length, 0)
+    assert.deepEqual(network.map(url => url.replace(/^.*(?=\/auth\/client\/activation-config)/, "")), ["/auth/client/activation-config"], "Only the existing activation availability request is allowed")
   } finally {
     await act(() => root.unmount())
     await server.close()

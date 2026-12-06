@@ -1,168 +1,76 @@
-/* Client-only overview. No changes to staff dashboards or shared repository styles. */
-#root .client-portal .sidebar-toggle { display: inline-flex; flex: none; min-width: 44px; width: 44px; min-height: 44px; height: 44px; }
-#root .client-portal > .sidebar { transition: transform .18s ease-out; }
-#root .client-portal.sidebar-expanded > .sidebar { transform: translateX(0); visibility: visible; }
-#root .client-portal.sidebar-collapsed > .sidebar { transform: translateX(-100%); visibility: hidden; pointer-events: none; }
-#root .client-portal.sidebar-collapsed > .main-shell { margin-left: 0; width: 100%; }
-#root .client-portal > .main-shell { min-width: 0; }
-#root .client-portal .client-nav-backdrop { padding: 0; border: 0; border-radius: 0; }
-@media (max-width: 1000px) {
-  #root .client-portal > .main-shell { margin-left: 0; width: 100%; }
-  #root .client-portal > .sidebar .brand { padding-inline: 16px; }
+/* Client overview bento composition. Data and authorization remain in client-access. */
+#root .app-shell.client-portal .client-overview { display: grid; gap: 24px; min-width: 0; container-type: inline-size; }
+#root .app-shell.client-portal .co-project-heading { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+#root .app-shell.client-portal .co-project-heading h1 { margin: 6px 0 0; font-size: clamp(24px,2.3vw,32px); line-height: 1.3; letter-spacing: -.035em; font-weight: 600; overflow-wrap: anywhere; }
+#root .app-shell.client-portal .co-project-heading p { margin: 0; color: #496581; font-size: 14px; }
+#root .app-shell.client-portal .co-heading-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+#root .app-shell.client-portal .co-metrics { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 20px; padding: 0; }
+#root .app-shell.client-portal .co-metrics > div { min-width: 0; padding: 22px 24px; border: 1px solid #DCE5F1; border-radius: 14px; background: white; }
+#root .app-shell.client-portal .co-metrics > div > span { display: block; color: #496581; font-size: 14px; margin-bottom: 10px; }
+#root .app-shell.client-portal .co-metrics strong { display: block; color: #0B214A; font-size: 27px; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+#root .app-shell.client-portal .co-metrics strong.co-phase-name { font-size: 19px; }
+#root .app-shell.client-portal .co-metrics :is(small,time) { display: block; font-size: 14px; color: #496581; margin-top: 8px; line-height: 1.5; }
+#root .app-shell.client-portal progress { display: block; width: 100%; height: 8px; accent-color: #174DCE; border: 0; border-radius: 4px; overflow: hidden; background: #EFF5FF; }
+#root .app-shell.client-portal progress::-webkit-progress-bar { background: #EFF5FF; }
+#root .app-shell.client-portal progress::-webkit-progress-value { background: #174DCE; border-radius: 4px; }
+#root .app-shell.client-portal progress::-moz-progress-bar { background: #174DCE; }
+#root .app-shell.client-portal .co-metrics progress { margin-top: 14px; }
+#root .app-shell.client-portal .co-bento-grid { display: grid; grid-template-columns: repeat(12,minmax(0,1fr)); gap: 24px; align-items: stretch; }
+#root .app-shell.client-portal .co-card { display: flex; flex-direction: column; min-width: 0; background: white; border: 1px solid #DCE5F1; border-radius: 16px; padding: 24px; }
+#root .app-shell.client-portal .co-progress { grid-column: span 8; }
+#root .app-shell.client-portal .co-update { grid-column: span 4; }
+#root .app-shell.client-portal :is(.co-details,.co-contacts) { grid-column: span 4; }
+#root .app-shell.client-portal .co-shared-documents { grid-column: span 8; }
+#root .app-shell.client-portal .co-photos { grid-column: span 8; }
+#root .app-shell.client-portal .co-heading { display: flex; justify-content: space-between; align-items: start; gap: 12px; padding: 0; margin-bottom: 24px; flex-wrap: wrap; }
+#root .app-shell.client-portal .co-heading h2 { font-size: 18px; font-weight: 600; letter-spacing: -.4px; line-height: 1.5; margin: 0; }
+#root .app-shell.client-portal .co-progress-value { display: flex; align-items: baseline; gap: 20px; flex-wrap: wrap; }
+#root .app-shell.client-portal .co-progress-value > strong { font-size: 52px; font-weight: 500; letter-spacing: -.05em; line-height: 1.3; }
+#root .app-shell.client-portal .co-progress-value strong span { font-size: 28px; margin-left: 4px; }
+#root .app-shell.client-portal .co-progress-value p { font-size: 14px; color: #496581; }
+#root .app-shell.client-portal .co-progress > progress { height: 10px; margin-top: 16px; }
+#root .app-shell.client-portal .co-progress-note { font-size: 14px; color: #496581; line-height: 1.7; margin: 12px 0 20px; }
+#root .app-shell.client-portal .co-facts { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 20px; margin: 8px 0 16px; }
+#root .app-shell.client-portal .co-facts > div { min-width: 0; }
+#root .app-shell.client-portal .co-facts dt { font-size: 14px; color: #496581; line-height: 1.6; }
+#root .app-shell.client-portal .co-facts dd { font-size: 16px; font-weight: 500; margin: 6px 0 0; overflow-wrap: anywhere; }
+#root .app-shell.client-portal .co-preview-link { margin: auto 0 0; padding-inline: 0; align-self: flex-start; text-align: left; white-space: normal; }
+#root .app-shell.client-portal .co-update-body { padding: 0 0 20px; }
+#root .app-shell.client-portal .co-update-body time { display: block; font-size: 14px; color: #496581; }
+#root .app-shell.client-portal .co-update-body h3 { font-size: 20px; font-weight: 500; margin: 14px 0; }
+#root .app-shell.client-portal .co-update-body p { font-size: 14px; line-height: 1.7; overflow-wrap: anywhere; }
+#root .app-shell.client-portal .co-update-body p strong { display: block; font-size: 30px; margin-top: 8px; }
+#root .app-shell.client-portal .co-update-body summary { cursor: pointer; color: #174DCE; min-height: 44px; padding-block: 12px; font-size: 14px; }
+#root .app-shell.client-portal .co-empty { font-size: 14px; color: #496581; line-height: 1.7; padding: 0; margin: 0 0 20px; }
+#root .app-shell.client-portal .co-contacts .monitor-person { margin: 0; padding: 14px 0; gap: 12px; border-bottom: 1px solid #DCE5F1; }
+#root .app-shell.client-portal .monitor-person small { font-size: 14px; line-height: 1.6; }
+#root .app-shell.client-portal .co-shared-documents .client-document-card { padding: 14px 0; gap: 10px; border: 0; border-bottom: 1px solid #DCE5F1; border-radius: 0; background: white; }
+#root .app-shell.client-portal .co-shared-documents .client-doc-number { display: none; }
+#root .app-shell.client-portal .co-shared-documents .client-document-card h3 { font-size: 14px; }
+#root .app-shell.client-portal .co-shared-documents .client-document-card p { font-size: 14px; overflow-wrap: anywhere; }
+#root .app-shell.client-portal .co-shared-documents .client-document-note { font-size: 14px; background: transparent; padding: 16px 0; }
+#root .app-shell.client-portal .co-photos .client-photos-grid { padding: 0; gap: 12px; grid-template-columns: repeat(3,minmax(0,1fr)); height: auto; }
+#root .app-shell.client-portal .co-photos .client-photo > span { height: 140px; font-size: 14px; }
+#root .app-shell.client-portal .co-photos .client-photo img { height: auto; aspect-ratio: 4/3; }
+#root .app-shell.client-portal .co-photos .client-photo > div { padding: 10px; background: white; position: static; }
+#root .app-shell.client-portal .co-photos .client-photo strong { font-size: 14px; color: #0B214A; }
+#root .app-shell.client-portal .co-photos .client-photo small { display: block; }
+@container (max-width: 950px) {
+ #root .app-shell.client-portal .co-project-heading { align-items: start; flex-direction: column; gap: 12px; }
+ #root .app-shell.client-portal :is(.co-progress,.co-update,.co-details,.co-shared-documents,.co-contacts,.co-photos) { grid-column: span 6; }
+ #root .app-shell.client-portal .co-photos .client-photos-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
 }
-#root .client-portal .client-project-toolbar { margin-bottom: 12px; gap: 16px; }
-#root .client-portal .client-project-toolbar > .field { max-width: 680px; min-width: 0; }
-#root .client-portal .client-project-toolbar select { width: 100%; text-overflow: ellipsis; }
-#root .client-portal .sidebar .brand small { font-size: 14px; }
-#root .client-portal .sidebar nav { flex: 1; min-height: 100px; overflow-y: auto; }
-#root .client-portal .nav-group-label { margin-top: 24px; }
-#root .client-portal .co-project-meta { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; color: var(--color-muted); font-size: 14px; }
-#root .client-overview { display: grid; gap: 14px; min-width: 0; }
-#root .client-overview > .page-title-panel { margin-bottom: 0; }
-#root .client-overview :is(.co-highlights,.co-update,.co-photos) { min-width: 0; border: 1px solid var(--color-line); border-radius: 12px; background: white; }
-#root .client-overview .co-heading-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
-#root .client-overview .co-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 14px 18px; }
-#root .client-overview h2 { font-size: 20px; line-height: 1.4; letter-spacing: -.4px; margin: 0; }
-#root .client-overview .co-metrics { display: grid; grid-template-columns: 1fr 1fr 1fr; padding: 18px; }
-#root .client-overview .co-metrics > div { min-width: 0; padding-inline: 24px; border-left: 1px solid var(--color-line); }
-#root .client-overview .co-metrics > div:first-child { padding-left: 0; border-left: 0; }
-#root .client-overview .co-metrics > div:last-child { padding-right: 0; }
-#root .client-overview .co-metrics > div > span { display: block; color: var(--color-muted); font-size: 14px; margin-bottom: 8px; }
-#root .client-overview .co-metrics strong { display: block; color: var(--color-primary); font-size: 24px; line-height: 1.4; overflow-wrap: anywhere; }
-#root .client-overview .co-phase-status { margin-top: 6px; }
-#root .client-overview .co-phase-status .badge { font-size: 14px; line-height: 1.4; white-space: normal; text-align: left; }
-#root .client-overview .co-metrics progress { display: block; width: 100%; height: 8px; margin-top: 10px; }
-#root .client-overview .co-target { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-#root .client-overview .co-preview-grid { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); gap: 14px; min-width: 0; align-items: start; }
-#root .client-overview .co-update-stack { display: grid; align-content: start; gap: 12px; min-width: 0; }
-#root .client-overview :is(.co-update,.co-photos) { display: flex; flex-direction: column; }
-#root .client-overview .co-update-body { padding: 0 18px 8px; }
-#root .client-overview .co-update-meta { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 14px; color: var(--color-muted); }
-#root .client-overview .co-update-body > p { margin-top: 10px; font-size: 16px; }
-#root .client-overview details { margin-top: 6px; }
-#root .client-overview summary { cursor: pointer; color: var(--color-steel, #315a85); font-size: 14px; padding-block: 6px; }
-#root .client-overview details p { overflow-wrap: anywhere; font-size: 14px; line-height: 1.6; margin-top: 8px; }
-#root .client-overview .co-preview-link { align-self: flex-end; margin: 2px 14px 10px; }
-#root .client-overview .client-photos-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; padding: 0 22px 12px; }
-#root .client-overview .client-photo { min-width: 0; }
-#root .client-overview .client-photo img, #root .client-overview .client-photo > span { height: 120px; }
-#root .client-overview .client-photo > div { padding: 10px; }
-#root .client-overview .client-photo strong { font-size: 14px; overflow-wrap: anywhere; }
-#root .client-overview .client-photo small { display: none; }
-#root .client-overview .co-empty { color: var(--color-muted); font-size: 14px; padding: 4px 18px 12px; }
-#root .client-portal .client-project-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px; }
-#root .client-portal .client-project-facts div { padding: 14px; background: #f4f7fa; border-radius: 8px; min-width: 0; }
-#root .client-portal .client-project-facts dt { font-size: 14px; color: var(--color-muted); }
-#root .client-portal .client-project-facts dd { margin: 5px 0 0; overflow-wrap: anywhere; }
-/* One large photo beside two stacked photos, like the reference collage. */
-#root .client-portal .client-photos-collage { display: grid; grid-template-columns: 1.15fr 1fr; grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 6px; height: 240px; padding: 0 16px 8px; }
-#root .client-portal .client-photos-collage.photos-1 { grid-template-columns: minmax(0, 1fr); }
-#root .client-portal .client-photos-collage.photos-2 { grid-template-rows: minmax(0, 1fr); }
-#root .client-portal .client-photos-collage .client-photo { position: relative; padding: 0; height: 100%; min-height: 0; min-width: 0; border: 0; border-radius: 7px; overflow: hidden; }
-#root .client-portal .client-photos-collage .client-photo:first-child { grid-row: 1 / -1; }
-#root .client-portal .client-photos-collage .client-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
-#root .client-portal .client-photos-collage .client-photo > span { height: 100%; min-height: 0; font-size: 14px; padding: 10px; }
-#root .client-portal .client-photos-collage .client-photo > div { position: absolute; inset: auto 0 0; padding: 22px 10px 8px; background: linear-gradient(transparent, #102438d9); }
-#root .client-portal .client-photos-collage .client-photo strong { color: white; font-size: 14px; font-weight: 500; padding: 0; line-height: 1.4; }
-#root .client-portal .client-photos-collage .client-photo small, #root .client-portal .client-photos-collage .client-photo > div > svg { display: none; }
-#root .client-portal .client-photo-example-note { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; padding: 0 18px; margin: 0 0 10px; color: var(--color-muted); font-size: 14px; line-height: 1.5; }
-#root .client-portal .client-photo-example-note span, #root .client-portal .client-photo-example-note .badge { font-size: 14px; }
-#root .client-portal .client-sample-photos:not(.compact) { padding-top: 16px; }
-#root .client-portal .client-sample-preview { display: block; max-height: 65vh; width: 100%; object-fit: contain; border-radius: 8px; }
-#root .client-portal .client-sample-caption { margin-top: 12px; font-size: 14px; color: var(--color-muted); }
-
-#root .client-overview.co-completion { container-type: inline-size; }
-#root .co-completion .co-completion-hero {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  background: linear-gradient(115deg, #f9fcff, #e4eff6);
-  border: 1px solid var(--color-line);
-  border-radius: 16px;
+@container (max-width: 650px) {
+ #root .app-shell.client-portal .co-metrics { grid-template-columns: minmax(0,1fr); gap: 12px; }
+ #root .app-shell.client-portal .co-metrics > div { padding: 20px; }
+ #root .app-shell.client-portal .co-bento-grid { grid-template-columns: minmax(0,1fr); gap: 16px; }
+ #root .app-shell.client-portal :is(.co-progress,.co-update,.co-details,.co-shared-documents,.co-contacts,.co-photos) { grid-column: auto; }
+ #root .app-shell.client-portal .co-card { padding: 20px; }
+ #root .app-shell.client-portal .co-facts { grid-template-columns: minmax(0,1fr); }
+ #root .app-shell.client-portal .co-heading-actions { flex-shrink: 1; flex-wrap: wrap; }
+ #root .app-shell.client-portal .co-shared-documents .client-document-card { flex-wrap: wrap; }
+ #root .app-shell.client-portal .co-photos .client-photos-grid { grid-template-columns: minmax(0,1fr); }
 }
-#root .co-completion .co-completion-copy {
-  display: grid;
-  justify-items: start;
-  align-content: center;
-  gap: 12px;
-  min-width: 0;
-  padding: clamp(22px, 4vw, 54px);
-}
-#root .co-completion .co-completion-copy h1 {
-  margin: 0;
-  color: var(--color-primary);
-  font-size: clamp(29px, 3vw, 46px);
-  line-height: 1.15;
-  letter-spacing: -.025em;
-}
-#root .co-completion .co-completion-copy p { margin: 0; color: var(--color-muted); overflow-wrap: anywhere; }
-#root .co-completion .co-completion-copy .co-completion-project { font-size: 14px; font-weight: 600; }
-#root .co-completion .co-completion-copy time { margin-inline-start: 8px; }
-#root .co-completion .co-completion-copy .button { white-space: normal; }
-#root .co-completion .co-completion-photo { position: relative; min-height: 180px; }
-#root .co-completion .co-completion-photo img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
-#root .client-overview.co-completion .co-highlights { padding: 0; background: transparent; border: 0; }
-#root .co-completion .co-metrics {
-  grid-template-columns: minmax(0, 1fr);
-  gap: 12px;
-  padding: 0;
-}
-#root .client-overview.co-completion .co-metrics > div {
-  padding: 16px 18px;
-  border: 1px solid var(--color-line);
-  border-radius: 12px;
-  background: #fff;
-}
-#root .co-completion .co-metrics > div > small { display: block; margin-top: 6px; color: var(--color-muted); }
-#root .co-completion .co-metrics progress { accent-color: #237750; }
-#root .co-completion .co-preview-grid {
-  grid-template-columns: minmax(0, 1fr);
-  align-items: stretch;
-}
-#root .co-completion .co-update-stack { display: contents; }
-#root .co-completion .co-preview-grid :is(.monitor-card, .co-update, .co-photos) {
-  display: flex;
-  flex-direction: column;
-  border-top: 3px solid #315a85;
-  border-radius: 12px;
-}
-#root .co-completion .co-preview-link { margin-top: auto; }
-#root .co-completion .monitor-card .co-preview-link { margin-right: 0; margin-bottom: 0; }
-#root .co-completion .monitor-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-#root .co-completion .monitor-facts dd { overflow-wrap: anywhere; }
-#root .co-completion .client-photos-collage { height: 190px; }
-@container (min-width: 500px) {
-  #root .co-completion .co-preview-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-@container (min-width: 680px) {
-  #root .co-completion .co-metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}
-@container (min-width: 760px) {
-  #root .co-completion .co-completion-hero:has(.co-completion-photo) { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
-  #root .co-completion .co-completion-photo::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(90deg, #eef5fa, transparent 24%);
-  }
-}
-@container (min-width: 980px) {
-  #root .co-completion .co-preview-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-}
-@media (max-width: 1000px) {
-  #root .client-overview:not(.co-completion) .co-preview-grid { grid-template-columns: 1fr; }
-  #root .client-overview .co-metrics > div { padding-inline: 16px; }
-}
-@media (max-width: 600px) {
-  #root .client-portal .topbar { flex-wrap: nowrap; gap: 8px; padding: 12px 16px; }
-  #root .client-portal .topbar .breadcrumb { min-width: 0; }
-  #root .client-portal .topbar .topbar-actions { width: auto; flex: none; margin-left: auto; }
-  #root .client-overview:not(.co-completion) .co-metrics { grid-template-columns: 1fr; gap: 16px; }
-  #root .client-overview:not(.co-completion) .co-metrics > div { border-left: 0; border-top: 1px solid var(--color-line); padding: 14px 0 0; }
-  #root .client-overview:not(.co-completion) .co-metrics > div:first-child { border-top: 0; padding-top: 0; }
-  #root .client-portal .client-photos-collage { height: 220px; padding-inline: 14px; }
-  #root .client-portal .client-project-toolbar { align-items: stretch; flex-direction: column; }
-  #root .client-portal .client-project-facts { grid-template-columns: 1fr; }
-}
+#root .app-shell.client-portal .co-latest-photo { margin: 0 0 20px; }
+#root .app-shell.client-portal .co-latest-photo .client-photo { width: 100%; }
+#root .app-shell.client-portal .co-latest-photo .client-photo img { max-height: 180px; }

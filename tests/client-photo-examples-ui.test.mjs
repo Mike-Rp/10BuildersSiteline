@@ -24,7 +24,7 @@ test("sample photos are restricted to the requested active Client with no shared
   }
 })
 
-test("Client photo collage previews labeled samples without API activity and uses real uploads when present", { timeout: 30000 }, async t => {
+test("Client gallery never substitutes illustrative photos for missing project records", { timeout: 30000 }, async t => {
   const { JSDOM } = await import("jsdom")
   const { createServer } = await import("vite")
   const { default: React, act } = await import("react")
@@ -51,30 +51,22 @@ test("Client photo collage previews labeled samples without API activity and use
       await act(() => button.click())
     }
     await render({})
-    assert.equal(document.querySelectorAll(".co-photos .client-photos-collage .client-photo").length, 3)
-    assert.match(document.querySelector(".co-photos").textContent, /Sample photos/)
-    assert.match(document.querySelector(".co-photos").textContent, /not project uploads/)
-    assert.equal(document.querySelector(".co-summary-resources"), null)
-    assert.match(document.querySelector('.co-heading-actions').textContent,/Project details & contacts/)
-    await click("View sample photo: Foundation overview")
-    assert.match(document.querySelector('[aria-modal="true"]').textContent, /AI-generated illustration/)
-    assert.match(document.querySelector('[aria-modal="true"]').textContent, /does not document work or progress/)
-    assert.equal(document.querySelector('.client-sample-preview').getAttribute('src'), CLIENT_PHOTO_EXAMPLES[0].src)
-    await click("Close dialog")
-    await click("View gallery")
-    assert.equal(document.querySelectorAll(".client-sample-photos img").length, 3)
+    assert.equal(document.querySelectorAll(".client-sample-photos").length, 0)
+    assert.match(document.querySelector(".co-photos").textContent, /No site photos shared yet/)
+    await click("View all site photos")
+    assert.equal(document.querySelectorAll(".client-sample-photos").length, 0)
     await click("Project Overview")
     assert.equal(resolves.length, 0)
-    assert.equal(requests.length, 0)
-    // Once there are actual uploads, samples disappear and the latest three records are used.
-    const uploaded = [21, 22, 23, 24].map(day => ({ id: `real-${day}`, name: `Actual site ${day}.jpg`, label: "Released site photo", uploaded: true, date: `2026-10-${day}` }))
+    assert.equal(requests.length, 1, "Only the existing activation configuration request runs")
+    // Actual authorized uploads are used; the empty gallery never fabricates photos.
+    const uploaded = [21, 22, 23, 24].map(day => ({ id: `real-${day}`, name: `Actual site ${day}.jpg`, label: `Released site photo ${day}`, uploaded: true, date: `2026-10-${day}` }))
     await render({ projects: [{ ...project, photos: uploaded }] })
     assert.ok(!document.querySelector(".client-sample-photos"))
     const tiles = [...document.querySelectorAll(".client-photos-collage .client-photo")]
     assert.equal(tiles.length, 3)
-    assert.match(tiles[0].textContent, /Actual site 24/)
-    assert.ok(!tiles.some(tile => tile.textContent.includes("Actual site 21")))
-    assert.deepEqual(resolves.slice().sort(), ["real-22", "real-23", "real-24"])
+    assert.match(tiles[0].textContent, /Released site photo 24/)
+    assert.ok(!tiles.some(tile => tile.textContent.includes("Released site photo 21")))
+    assert.deepEqual(resolves.slice().sort(), ["real-22", "real-23", "real-24", "real-24"])
     for (const count of [1, 2]) {
       await render({ projects: [{ ...project, photos: uploaded.slice(0, count) }] })
       assert.ok(document.querySelector(`.client-photos-collage.photos-${count}`))
@@ -84,7 +76,7 @@ test("Client photo collage previews labeled samples without API activity and use
     assert.match(document.querySelector(".co-photos").textContent, /No site photos shared yet/)
     await render({ projects: [] })
     assert.ok(!document.querySelector(".client-sample-photos"))
-    assert.equal(requests.length, 0)
+    assert.equal(requests.length, 1)
   } finally {
     await act(() => root.unmount())
     await server.close(); dom.window.close()

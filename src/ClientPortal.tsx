@@ -1,3 +1,5 @@
+import { LayoutDashboard, Building2, FolderOpen, History, Images, Settings, LogOut } from "lucide-react"
+import "./client-dashboard.css"
 import WorkspaceGuide from "./WorkspaceGuide"
 import ClientOwnedActivation from "./ClientOwnedActivation"
 import { api } from "./api/client"
@@ -13,8 +15,6 @@ import { clientExecutiveSummary } from "./client-executive-summary"
 import { ProjectScheduleDetails, useScheduleToday } from "./ScheduleStatus"
 import ClientOverview from "./ClientOverview"
 import PageTitlePanel from "./PageTitlePanel"
-import ClientSamplePhotos from "./ClientSamplePhotos"
-import { canShowClientPhotoExamples } from "./client-photo-examples"
 import NotificationDetail from "./NotificationDetail"
 import NotificationMessages from "./NotificationMessages"
 import { notificationAction } from "./notification-action"
@@ -45,13 +45,13 @@ type Viewer = {
   kind: "document" | "photo"
 }
 const NAV = [
-  ["Active sites", "grid"],
-  ["Project Overview", "building"],
-  ["Project Documents", "folder"],
-  ["Progress History", "clock"],
-  ["Site Photographs", "doc"],
-  ["Preferences", "settings"],
-]
+  ["Project Overview", LayoutDashboard],
+  ["Active sites", Building2],
+  ["Project Documents", FolderOpen],
+  ["Progress History", History],
+  ["Site Photographs", Images],
+  ["Preferences", Settings],
+] as const
 function Panel({
   title,
   subtitle,
@@ -427,7 +427,6 @@ export default function ClientPortal({
   }
   function photos(compact = false) {
     if (!project) return null
-    if (project.status === "active" && canShowClientPhotoExamples(actor, project)) return <ClientSamplePhotos key={project.id} compact={compact} projectName={project.name} />
     if (!project.photos.length)
       return (
         compact ? <p className="co-empty">No site photos shared yet.</p> :
@@ -487,23 +486,22 @@ export default function ClientPortal({
   }
   function overview() {
     if (!project) return null
-    const completionPhoto = project.status === "completed"
-      ? project.photos.reduce<ClientDocument | undefined>((latest, photo) => (
+    const latestPhoto = project.photos.reduce<ClientDocument | undefined>((latest, photo) => (
           photo.uploaded && (!latest || photo.date > latest.date) ? photo : latest
         ), undefined)
-      : undefined
     return <>
       {project.status === "active" && <ExtensionWorkflow actor={{ ...actor, role: "client" }} projectId={project.id} />}
       <ClientOverview
         project={project}
         latest={history[0]}
         photos={photos(true)}
-        completionPhoto={completionPhoto && <ClientPhoto
-          key={`${project.id}:${completionPhoto.id}`}
+        documents={documents(true)}
+        latestPhoto={latestPhoto && <ClientPhoto
+          key={`${project.id}:${latestPhoto.id}`}
           projectId={project.id}
-          photo={completionPhoto}
+          photo={latestPhoto}
           onResolve={onResolve}
-          hero
+          onOpen={() => openDocument(latestPhoto.id, "photo")}
         />}
         onNavigate={navigate}
         onDetails={() => setSiteDetails(true)}
@@ -666,13 +664,13 @@ export default function ClientPortal({
         <div className="brand">
           <span className="brand-mark"><img src="/images/10-builders-logo.png" alt="10 Builders" width="30" height="48" /></span>
           <div>
-            10BuildLine<small>10 BUILDERS</small>
+            10BuildLine
           </div>
           <Button className="sidebar-close client-nav-close" variant="icon-button" icon="close" aria-label="Close Client navigation" onClick={navigation.close} />
         </div>
         <div className="nav-group-label">YOUR PROJECT</div>
         <nav aria-label="Client navigation">
-          {NAV.map(([label, icon]) => (
+          {NAV.map(([label, NavIcon]) => (
             <button
               key={label}
               aria-label={label}
@@ -680,8 +678,8 @@ export default function ClientPortal({
               className={`nav-item ${page === label ? "active" : ""}`}
               onClick={() => navigate(label)}
             >
-              <Icon name={icon} size={19} />
-              <span>{{"Project Overview":"Overview","Project Documents":"Documents","Progress History":"Progress history","Site Photographs":"Site photos"}[label] || label}</span>
+              <NavIcon size={20} strokeWidth={1.75} aria-hidden="true" />
+              <span>{{"Project Overview":"Overview","Active sites":"Active sites","Project Documents":"Documents","Progress History":"Progress history","Site Photographs":"Site photos","Preferences":"Preferences"}[label] || label}</span>
             </button>
           ))}
         </nav>
@@ -691,15 +689,11 @@ export default function ClientPortal({
             <span className="avatar">{initials(actor.name)}</span>
             <span>
               <strong>{actor.name}</strong>
-              <small>Client</small>
+              <small>{actor.email}</small>
             </span>
-            <Button
-              variant="icon-button"
-              icon="logout"
-              aria-label="Sign out"
-              onClick={() => { navigation.closeMobile(); signOut.request() }}
-            />
+
           </div>
+          <button className="client-logout" aria-label="Sign out" onClick={() => { navigation.closeMobile(); signOut.request() }}><LogOut size={19} aria-hidden="true" />Log out</button>
         </div>
       </aside>
       {navigation.compact && navigation.expanded && (
@@ -888,13 +882,11 @@ function ClientPhoto({
   photo,
   onOpen,
   onResolve,
-  hero = false,
 }: {
   projectId: string
   photo: ClientDocument
   onOpen?: () => void
   onResolve: (projectId: string, id: string, kind: "photo") => Doc
-  hero?: boolean
 }) {
   const [url, setUrl] = useState("")
   const resolver = useRef(onResolve)
@@ -920,11 +912,10 @@ function ClientPhoto({
       if (localUrl) URL.revokeObjectURL(localUrl)
     }
   }, [projectId, photo.id])
-  if (hero) return url ? <div className="co-completion-photo"><img src={url} alt={photo.name} /></div> : null
   return (
     <button className="client-photo" onClick={onOpen}>
       {url ? (
-        <img src={url} alt={photo.name} />
+        <img src={url} alt={photo.label || "Shared site photograph"} />
       ) : (
         <span>
           <Icon name="doc" size={30} />
@@ -932,7 +923,7 @@ function ClientPhoto({
         </span>
       )}
       <div>
-        <strong>{photo.name}</strong>
+        <strong>{photo.label || "Site photograph"}</strong>
         <small>
           {photo.date ? dateLabel(photo.date) : "Shared by project team"}
         </small>
