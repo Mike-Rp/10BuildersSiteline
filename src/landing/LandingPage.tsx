@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type MouseEvent } from "react"
 import Lenis from "lenis"
 import LoginPage from "../LoginPage"
 import type { Role } from "../model"
+import { finishDialogMotion } from './dialog-motion'
 import Header from "./components/Header"
 import Hero from "./components/Hero"
 import Capabilities from "./components/Capabilities"
@@ -64,7 +65,7 @@ export default function LandingPage({ onSignIn, workspaceRole, sessionMessage }:
     lenisRef.current?.stop()
     const handleCancel = (event: Event) => {
       event.preventDefault()
-      if (!dialog.querySelector('.client-auth-close:disabled, form[aria-busy="true"]')) setAccessOpen(false)
+      if (!dialog.querySelector('.client-auth-close:disabled, form[aria-busy="true"]')) finishDialogMotion(dialog, () => setAccessOpen(false))
     }
     dialog.addEventListener('cancel', handleCancel)
     const handleKey = (event: KeyboardEvent) => {
@@ -94,7 +95,7 @@ export default function LandingPage({ onSignIn, workspaceRole, sessionMessage }:
 
   const closeAccess = () => {
     if (accessBusy || dialogRef.current?.querySelector('.client-auth-close:disabled, form[aria-busy="true"]')) return
-    setAccessOpen(false)
+    if (dialogRef.current) finishDialogMotion(dialogRef.current, () => setAccessOpen(false))
   }
 
   const handleSectionClick = (event: MouseEvent<HTMLDivElement>) => {
@@ -124,7 +125,7 @@ export default function LandingPage({ onSignIn, workspaceRole, sessionMessage }:
     }
     // The mobile menu closes in the link's click handler. Start scrolling once
     // the modal has released its scroll lock.
-    if (fromDialog) requestAnimationFrame(scroll)
+    if (fromDialog) link.closest('dialog')?.addEventListener('close', scroll, { once: true })
     else scroll()
   }
 

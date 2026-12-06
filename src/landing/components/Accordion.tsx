@@ -24,7 +24,7 @@ function AccordionItem({ item, open, onToggle }: { item: Item; open: boolean; on
               open ? 'border-lb-royal bg-lb-royal text-white' : 'border-lb-line text-lb-royal',
             )}
           >
-            <Plus aria-hidden="true" className={cx('size-4 transition-transform duration-200', open && 'rotate-45')} />
+            <Plus aria-hidden="true" className="size-4 faq-toggle-icon" />
           </span>
         </button>
       </h3>
@@ -32,10 +32,12 @@ function AccordionItem({ item, open, onToggle }: { item: Item; open: boolean; on
         id={`${id}-panel`}
         role="region"
         aria-labelledby={`${id}-btn`}
-        className={cx('grid transition-[grid-template-rows] duration-200', open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]')}
-        hidden={!open}
+        className="faq-answer"
+        data-open={open}
+        aria-hidden={!open}
+        inert={!open}
       >
-        <div className="overflow-hidden">
+        <div className="faq-answer-inner">
           <p className="max-w-[68ch] px-5 pb-6 text-[15px] leading-relaxed text-lb-muted sm:px-6 sm:text-base">{item.a}</p>
         </div>
       </div>
@@ -48,7 +50,7 @@ export default function Accordion({ items, defaultOpen = 0 }: { items: Item[]; d
   return (
     <div className="flex flex-col gap-3">
       {items.map((item, i) => (
-        <AccordionItem key={item.q} item={item} open={openIndex === i} onToggle={() => setOpenIndex(openIndex === i ? null : i)} />
+        <AccordionItem key={item.q} item={item} open={openIndex === i} onToggle={() => setOpenIndex(current => current === i ? null : i)} />
       ))}
     </div>
   )

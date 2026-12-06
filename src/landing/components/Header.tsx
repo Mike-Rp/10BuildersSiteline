@@ -3,6 +3,7 @@ import { ArrowRight, Menu, X } from 'lucide-react'
 import Logo from './Logo'
 import { ButtonLink, Container, cx } from './ui'
 import { CLIENT_ACCESS_HREF, navLinks } from '../data/content'
+import { finishDialogMotion } from '../dialog-motion'
 
 export default function Header() {
   const dialogRef = useRef<HTMLDialogElement>(null)
@@ -59,10 +60,10 @@ export default function Header() {
   }, [active])
 
   const openMenu = () => dialogRef.current?.showModal()
-  const closeMenu = () => dialogRef.current?.close()
+  const closeMenu = () => { if (dialogRef.current) finishDialogMotion(dialogRef.current, () => dialogRef.current?.close()) }
 
   return (
-    <header className="sticky top-0 z-40 border-b border-lb-line bg-white">
+    <header className="landing-header sticky top-0 z-40 border-b border-lb-line bg-white">
       <Container className="flex h-[72px] items-center justify-between gap-6">
         <a href="#home" aria-label="10BuildLine — back to top" className="rounded-md">
           <Logo />
@@ -93,7 +94,7 @@ export default function Header() {
         </nav>
 
         <div className="flex items-center gap-2">
-          <ButtonLink href={CLIENT_ACCESS_HREF} icon className="hidden sm:inline-flex">
+          <ButtonLink href={CLIENT_ACCESS_HREF} icon className="header-client-access hidden sm:inline-flex">
             Client Access
           </ButtonLink>
           <button
@@ -111,6 +112,7 @@ export default function Header() {
       <dialog
         ref={dialogRef}
         aria-label="Site navigation"
+        onCancel={event => { event.preventDefault(); closeMenu() }}
         className="m-0 ml-auto h-dvh max-h-none w-full max-w-[400px] bg-white p-0 text-lb-ink"
         onClick={(e) => e.target === dialogRef.current && closeMenu()}
       >

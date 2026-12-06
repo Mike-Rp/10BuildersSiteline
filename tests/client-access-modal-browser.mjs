@@ -29,7 +29,7 @@ test('Client Access opens over the landing page and keeps the working sign-in ro
     await page.wait(closed)
     await page.wait("document.activeElement?.textContent?.includes('Client Access') && document.body.style.overflow !== 'hidden'")
 
-    await page.evaluate("document.querySelector('#home a[href=\"/client/login\"]').click()")
+    await page.evaluate("document.querySelector('header a[href=\"/client/login\"]').click()")
     await page.wait(open)
     await page.call('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 })
     await page.call('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 })
@@ -52,7 +52,7 @@ test('Client Access opens over the landing page and keeps the working sign-in ro
     await mobile.call('Emulation.setDeviceMetricsOverride', { width: 320, height: 640, deviceScaleFactor: 1, mobile: true })
     await mobile.call('Page.navigate', { url: origin + '/' })
     await mobile.wait("Boolean(document.querySelector('.public-landing #hero-title'))")
-    await mobile.evaluate("document.querySelector('#home a[href=\"/client/login\"]').click()")
+    await mobile.evaluate("document.querySelector('header a[href=\"/client/login\"]').click()")
     await mobile.wait(open)
     assert.equal(await mobile.evaluate("(() => { const box = document.querySelector('.client-auth-dialog').getBoundingClientRect(); return box.left >= 15 && innerWidth - box.right >= 15 && document.documentElement.scrollWidth <= innerWidth + 1 })()"), true)
     assert.equal(await mobile.evaluate("getComputedStyle(document.querySelector('.client-auth-dialog')).overflowY === 'auto'"), true)
